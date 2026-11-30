@@ -6,13 +6,18 @@ import "./globals.css";
 
 const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"] });
 
-export const metadata: Metadata = {
-  title: "Nomi Track",
-  description: "A cute calorie, macro, water and weight tracker",
-  appleWebApp: { capable: true, title: "Nomi Track" },
-};
-
 const userTheme = async () => (await currentUser())?.theme ?? DEFAULT_THEME;
+
+// Icons come from scripts/make-icons.mjs. iOS keeps the icon from when the app was added to the home screen.
+export async function generateMetadata(): Promise<Metadata> {
+  const theme = await userTheme();
+  return {
+    title: "Nomi Track",
+    description: "A cute calorie, macro, water and weight tracker",
+    appleWebApp: { capable: true, title: "Nomi Track" },
+    icons: { icon: `/icons/${theme}.svg`, apple: `/icons/${theme}-180.png` },
+  };
+}
 
 export async function generateViewport(): Promise<Viewport> {
   const theme = await userTheme();
