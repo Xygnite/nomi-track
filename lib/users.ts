@@ -5,7 +5,7 @@ import { isTheme } from './themes';
 
 export class UserError extends Error {}
 
-const USER_COLUMNS = 'id, username, role, enabled, theme';
+const USER_COLUMNS = 'id, username, role, enabled, theme, set_up';
 
 function checkPassword(pw: string) {
   const problem = passwordProblem(pw);

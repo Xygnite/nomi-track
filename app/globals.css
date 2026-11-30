@@ -277,3 +277,7 @@ details.disclosure[open] > summary { margin-bottom: var(--space-sm); }
 /* ---------- Login ---------- */
 .login { max-width: 24rem; margin-inline: auto; padding: var(--space-3xl) var(--space-md) var(--space-2xl); }
 .login-head { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); margin-bottom: var(--space-lg); text-align: center; }
+
+/* first-login setup */
+.well-box { display: flex; flex-direction: column; gap: var(--space-xs); padding-top: var(--space-md); border-top: 2px solid var(--rule); }
+.skip { margin-top: var(--space-md); }

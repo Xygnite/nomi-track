@@ -2,13 +2,14 @@ import ActionForm from '@/components/ActionForm';
 import ThemePicker from '@/components/ThemePicker';
 import { requireUser } from '@/lib/session';
 import { getGoals } from '@/lib/goals';
-import { getHeight, latestWeight } from '@/lib/body';
+import { getHeight } from '@/lib/body';
+import { getProfileDraft } from '@/lib/profile';
 import GoalFields from '@/components/GoalFields';
 import { changePasswordAction, logoutAction, saveGoalsAction, saveHeightAction } from './actions';
 
 export default async function SettingsPage() {
   const me = await requireUser();
-  const [goals, height, kg] = await Promise.all([getGoals(me.id), getHeight(me.id), latestWeight(me.id)]);
+  const [goals, height, profile] = await Promise.all([getGoals(me.id), getHeight(me.id), getProfileDraft(me.id)]);
   return (
     <>
       <div className="screen-head"><h1>Settings</h1></div>
@@ -21,7 +22,7 @@ export default async function SettingsPage() {
           <section className="panel" aria-labelledby="goals-h">
             <h2 id="goals-h">Daily goals</h2>
             <ActionForm action={saveGoalsAction} submit="Save goals">
-              <GoalFields goals={goals} hasBody={height !== null && kg !== null} />
+              <GoalFields goals={goals} profile={profile} />
             </ActionForm>
           </section>
           <section className="panel" aria-labelledby="body-h">

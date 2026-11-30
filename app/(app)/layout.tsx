@@ -1,10 +1,12 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/session';
 import TimeZoneSync from '@/components/TimeZoneSync';
 import NavLinks from '@/components/NavLinks';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
+  if (!user.set_up) redirect('/welcome'); // first login: the setup screen comes first
   const links = [
     { href: '/', label: 'Today' },
     { href: '/fasting', label: 'Fasting' },

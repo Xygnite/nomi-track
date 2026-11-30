@@ -107,3 +107,10 @@ create table if not exists fasts (
 );
 create unique index if not exists fasts_one_running on fasts (user_id) where ended_at is null;
 create index if not exists fasts_user_started on fasts (user_id, started_at);
+
+-- first-login setup. Birth year (not age) so the age stays right over the years.
+alter table users add column if not exists birth_year int;
+alter table users add column if not exists sex text;
+alter table users add column if not exists activity text;
+alter table users add column if not exists aim text;
+alter table users add column if not exists set_up boolean not null default false;
