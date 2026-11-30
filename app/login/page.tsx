@@ -9,7 +9,7 @@ export default async function LoginPage() {
     <main className="login">
       <div className="login-head">
         <Mascot mood="happy" size={120} />
-        <h1>Nutri Track</h1>
+        <h1>Nomi Track</h1>
         <p className="muted">Welcome back! Log in to see today.</p>
       </div>
       <div className="panel">

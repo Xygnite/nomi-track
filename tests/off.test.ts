@@ -63,7 +63,7 @@ test('lookupBarcode calls Open Food Facts with a generic User-Agent', async () =
   expect(calls[0].url).toBe(
     'https://world.openfoodfacts.org/api/v2/product/3017620422003.json?fields=product_name,nutriments,serving_quantity',
   );
-  expect((calls[0].init.headers as Record<string, string>)['User-Agent']).toBe('NutriTrack/1.0');
+  expect((calls[0].init.headers as Record<string, string>)['User-Agent']).toBe('NomiTrack/1.0');
 });
 
 test('lookupBarcode returns null on 404 and rejects bad codes without calling out', async () => {

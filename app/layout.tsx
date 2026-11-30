@@ -7,7 +7,7 @@ import "./globals.css";
 const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Nutri Track",
+  title: "Nomi Track",
   description: "A cute calorie, macro, water and weight tracker",
 };
 

@@ -37,7 +37,7 @@ export async function lookupBarcode(code: string, fetchFn: typeof fetch = fetch)
   if (!isBarcode(code)) return null;
   const res = await fetchFn(
     `https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,nutriments,serving_quantity`,
-    { headers: { 'User-Agent': 'NutriTrack/1.0' }, signal: AbortSignal.timeout(8000) },
+    { headers: { 'User-Agent': 'NomiTrack/1.0' }, signal: AbortSignal.timeout(8000) },
   );
   if (!res.ok) return null;
   return parseOffProduct({ code, ...(await res.json()) });

@@ -19,7 +19,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <TimeZoneSync />
       <nav className="appnav" aria-label="Main">
         <div className="appnav-inner">
-          <Link href="/" className="wordmark">Nutri Track</Link>
+          <Link href="/" className="wordmark">Nomi Track</Link>
           <NavLinks links={links} className="navlinks" />
         </div>
       </nav>

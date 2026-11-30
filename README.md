@@ -1,4 +1,4 @@
-# Nutri Track 🍑
+# Nomi Track 🍑
 
 A cute calorie, macro, water and weight tracker. Log food by hand, from a meal photo (AI) or a barcode (Open Food Facts). Next.js on Vercel, Neon Postgres, its own login and an admin area.
 
