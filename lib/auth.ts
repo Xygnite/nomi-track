@@ -1,8 +1,9 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { query } from './db';
 import { hashPassword, passwordProblem, verifyPassword } from './password';
+import type { Theme } from './themes';
 
-export type User = { id: number; username: string; role: 'admin' | 'user'; enabled: boolean };
+export type User = { id: number; username: string; role: 'admin' | 'user'; enabled: boolean; theme: Theme };
 
 export const MAX_FAILED_LOGINS = 5;
 const SESSION_DAYS = 30;
@@ -58,7 +59,7 @@ export async function login(
 export async function userForToken(token: string): Promise<User | null> {
   if (!token) return null;
   const [u] = await query<User>(
-    `select u.id, u.username, u.role, u.enabled from sessions s join users u on u.id = s.user_id
+    `select u.id, u.username, u.role, u.enabled, u.theme from sessions s join users u on u.id = s.user_id
      where s.token_hash = $1 and s.expires_at > now() and u.enabled`,
     [hashToken(token)],
   );

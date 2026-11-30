@@ -1,10 +1,11 @@
 import { query } from './db';
 import { endSessions, normalizeUsername, type User } from './auth';
 import { hashPassword, passwordProblem, verifyPassword } from './password';
+import { isTheme } from './themes';
 
 export class UserError extends Error {}
 
-const USER_COLUMNS = 'id, username, role, enabled';
+const USER_COLUMNS = 'id, username, role, enabled, theme';
 
 function checkPassword(pw: string) {
   const problem = passwordProblem(pw);
@@ -61,4 +62,9 @@ export async function setRole(actorId: number, userId: number, role: User['role'
   checkNotSelf(actorId, userId);
   if (role !== 'admin' && role !== 'user') throw new UserError('Unknown role');
   await query('update users set role = $2 where id = $1', [userId, role]);
+}
+
+export async function setTheme(userId: number, theme: string): Promise<void> {
+  if (!isTheme(theme)) throw new UserError('Unknown theme');
+  await query('update users set theme = $2 where id = $1', [userId, theme]);
 }

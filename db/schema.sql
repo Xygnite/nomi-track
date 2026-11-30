@@ -65,3 +65,6 @@ create table if not exists weight_entries (
   created_at timestamptz not null default now(),
   primary key (user_id, date)
 );
+
+-- added after v1 (safe to re-run, no semicolons in comments: migrate.mjs splits on them)
+alter table users add column if not exists theme text not null default 'peach';

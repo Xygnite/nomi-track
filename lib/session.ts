@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { userForToken, type User } from './auth';
@@ -5,10 +6,11 @@ import { userForToken, type User } from './auth';
 const COOKIE = 'nt_session';
 const TZ_COOKIE = 'nt_tz';
 
-export async function currentUser(): Promise<User | null> {
+// cache(): the root layout, app layout and page all ask for the user; one session query per request.
+export const currentUser = cache(async (): Promise<User | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   return token ? userForToken(token) : null;
-}
+});
 
 export async function requireUser(): Promise<User> {
   const user = await currentUser();

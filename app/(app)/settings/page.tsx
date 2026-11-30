@@ -1,4 +1,5 @@
 import ActionForm from '@/components/ActionForm';
+import ThemePicker from '@/components/ThemePicker';
 import { requireUser } from '@/lib/session';
 import { getGoals, type Goals } from '@/lib/goals';
 import { changePasswordAction, logoutAction, saveGoalsAction } from './actions';
@@ -17,6 +18,10 @@ export default async function SettingsPage() {
   return (
     <>
       <h1>Settings</h1>
+      <section className="card">
+        <h2>Theme</h2>
+        <ThemePicker current={me.theme} />
+      </section>
       <section className="card">
         <h2>Daily goals</h2>
         <ActionForm action={saveGoalsAction} submit="Save goals">

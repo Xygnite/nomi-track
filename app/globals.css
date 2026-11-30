@@ -1,24 +1,43 @@
-/* Palettes from mockups/theme.html. Switch with <html data-theme="a|b|c"> in app/layout.tsx. */
+/* Five themes, picked per user in Settings (lib/themes.ts lists them). <html data-theme> is set in app/layout.tsx.
+   Each block sets every colour, so a theme also renders correctly inside another (the Settings previews). */
 :root,
-[data-theme='a'] {
-  --bg: #fff6ef; --card: #ffffff; --soft: #fde5d6; --text: #3d3340; --muted: #8f7a70;
-  --primary: #ff8f6b; --primary-text: #ffffff; --accent: #7fd6b4; --danger: #e5566b;
+[data-theme='peach'] {
+  --bg: #fff6ef; --card: #ffffff; --field: #ffffff; --soft: #fde5d6; --text: #3d3340; --muted: #7d665c;
+  --primary: #ff8f6b; --primary-text: #3d2a2a; --accent: #7fd6b4; --danger: #d9435a; --ok: #2f8a63;
   --protein: #ff8f6b; --carbs: #ffc25c; --fat: #b79cf0; --water: #7cc6f2;
   --mascot-body: #ffb38a; --mascot-cheek: #ff8f8f; --mascot-leaf: #6cc99c;
+  --shadow: 0 4px 14px rgba(80, 60, 90, 0.08);
 }
-[data-theme='b'] {
-  --bg: #f7f2ff; --soft: #ebe2fb; --muted: #857799;
-  --primary: #a98bf0; --accent: #ff9cc2;
+[data-theme='lavender'] {
+  --bg: #f7f2ff; --card: #ffffff; --field: #ffffff; --soft: #ebe2fb; --text: #3d3340; --muted: #726485;
+  --primary: #a98bf0; --primary-text: #2a2140; --accent: #ff9cc2; --danger: #d9435a; --ok: #2f8a63;
   --protein: #ff9cc2; --carbs: #ffcf7a; --fat: #8fd3c8; --water: #8fb8f5;
   --mascot-body: #c9b4ff; --mascot-cheek: #ff9cc2; --mascot-leaf: #7fd6a8;
+  --shadow: 0 4px 14px rgba(80, 60, 90, 0.08);
 }
-[data-theme='c'] {
-  --bg: #f1fbf6; --soft: #d8f1e5; --muted: #6c8a7e;
-  --primary: #3fb88b; --accent: #ffd95c;
+[data-theme='mint'] {
+  --bg: #f1fbf6; --card: #ffffff; --field: #ffffff; --soft: #d8f1e5; --text: #3d3340; --muted: #5a776b;
+  --primary: #3fb88b; --primary-text: #173a2c; --accent: #ffd95c; --danger: #d9435a; --ok: #2f8a63;
   --protein: #ff9d7a; --carbs: #ffd95c; --fat: #9fb6ff; --water: #6fc4e8;
   --mascot-body: #9fe3c2; --mascot-cheek: #ffa3a3; --mascot-leaf: #3faf80;
+  --shadow: 0 4px 14px rgba(80, 60, 90, 0.08);
 }
-:root { --radius: 22px; --shadow: 0 4px 14px rgba(80, 60, 90, 0.08); }
+[data-theme='strawberry'] {
+  --bg: #fff3f5; --card: #ffffff; --field: #ffffff; --soft: #ffdfe6; --text: #3d3340; --muted: #8a6270;
+  --primary: #f0708f; --primary-text: #3a1520; --accent: #8fd3b0; --danger: #c8314d; --ok: #2f8a63;
+  --protein: #f0708f; --carbs: #ffc96b; --fat: #b79cf0; --water: #8cc8f0;
+  --mascot-body: #ffb3c4; --mascot-cheek: #ff7f9c; --mascot-leaf: #6cc99c;
+  --shadow: 0 4px 14px rgba(120, 50, 70, 0.08);
+}
+[data-theme='midnight'] {
+  --bg: #1f1b2e; --card: #2b2540; --field: #241f36; --soft: #3d3557; --text: #f3eeff; --muted: #b3aacf;
+  --primary: #ff9eb8; --primary-text: #2b1f33; --accent: #ffd27a; --danger: #e8607a; --ok: #7fe0b0;
+  --protein: #ff9eb8; --carbs: #ffd27a; --fat: #9fb6ff; --water: #7cc6f2;
+  --mascot-body: #b9a7ff; --mascot-cheek: #ff9eb8; --mascot-leaf: #7fd6a8;
+  --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+:root { --radius: 22px; }
+[data-theme='midnight'] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); }
@@ -43,10 +62,10 @@ h2 { font-size: 1.05rem; margin: 0 0 0.5rem; }
 .muted { color: var(--muted); }
 .small { font-size: 0.85rem; }
 .error { color: var(--danger); font-weight: 700; margin: 0; }
-.ok { color: #2f9a6f; font-weight: 700; margin: 0; }
+.ok { color: var(--ok); font-weight: 700; margin: 0; }
 
 .field { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 0.9rem; min-width: 0; }
-input, select { font: inherit; padding: 10px 12px; border: 2px solid var(--soft); border-radius: 14px; background: #fff; color: var(--text); width: 100%; min-width: 0; }
+input, select { font: inherit; padding: 10px 12px; border: 2px solid var(--soft); border-radius: 14px; background: var(--field); color: var(--text); width: 100%; min-width: 0; }
 input:focus, select:focus { border-color: var(--primary); outline: none; }
 .small-input { width: 90px; }
 
@@ -77,7 +96,7 @@ form.inline .error, form.row .error { font-size: 0.8rem; }
 .entry { padding: 8px 0; border-bottom: 2px dashed var(--soft); text-decoration: none; font-weight: 600; }
 .add-link { display: inline-block; margin-top: 8px; font-weight: 800; color: var(--primary); text-decoration: none; }
 
-.fab { position: fixed; right: max(18px, calc(50% - 242px)); bottom: 86px; width: 60px; height: 60px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 34px; display: grid; place-items: center; text-decoration: none; box-shadow: 0 6px 18px rgba(80, 60, 90, 0.2); }
+.fab { position: fixed; right: max(18px, calc(50% - 242px)); bottom: 86px; width: 60px; height: 60px; border-radius: 50%; background: var(--primary); color: var(--primary-text); font-size: 34px; display: grid; place-items: center; text-decoration: none; box-shadow: 0 6px 18px rgba(80, 60, 90, 0.2); }
 
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 4px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); background: var(--card); box-shadow: 0 -4px 14px rgba(80, 60, 90, 0.06); }
 .tabbar a, .pills a { text-decoration: none; font-weight: 800; padding: 8px 14px; border-radius: 999px; color: var(--muted); }
@@ -105,3 +124,14 @@ form.inline .error, form.row .error { font-size: 0.8rem; }
 .total { font-size: 1.1rem; margin: 0; }
 @keyframes bob { 50% { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .thinking { animation: none; } .fill { transition: none; } }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.themes { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.theme-card { position: relative; cursor: pointer; }
+.theme-card input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.theme-preview { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border-radius: 18px; background: var(--bg); color: var(--text); border: 3px solid transparent; }
+.theme-card input:checked + .theme-preview { border-color: var(--primary); }
+.theme-card input:focus-visible + .theme-preview { outline: 3px solid var(--primary); outline-offset: 2px; }
+.swatches { display: flex; gap: 4px; }
+.swatches i { width: 14px; height: 14px; border-radius: 50%; }
+.theme-name { font-weight: 800; font-size: 0.85rem; }
