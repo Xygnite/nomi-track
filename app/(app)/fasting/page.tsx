@@ -3,9 +3,14 @@ import FastTimer from '@/components/FastTimer';
 import FastStartField from '@/components/FastStartField';
 import { requireUser, userTimeZone } from '@/lib/session';
 import { currentFast, listFasts } from '@/lib/fasting';
+import { getProfileDraft } from '@/lib/profile';
+import { bmi } from '@/lib/body';
 import { deleteFastAction, endFastAction, moveFastStartAction, startFastAction } from './actions';
 
-const TARGETS = [14, 16, 18, 20];
+// lib/fasting.ts accepts 12–24 h; longer fasts lack evidence and need supervision (reports/Fasting methods for weight change.md).
+const TARGETS = [12, 13, 14, 16, 18, 20, 23, 24];
+const targetLabel = (h: number) => (h < 24 ? `${h} hours (${h}:${24 - h})` : '1 day');
+const DEFAULT_BY_AIM: Record<string, number> = { lose: 16, keep: 14, gain: 12 };
 
 function formatters(timeZone: string) {
   const safe = (o: Intl.DateTimeFormatOptions, locale = 'en-GB') => {
@@ -24,13 +29,19 @@ function formatters(timeZone: string) {
 const duration = (ms: number) => `${Math.floor(ms / 3600_000)} h ${Math.floor((ms % 3600_000) / 60_000)} m`;
 
 async function load(userId: number) {
-  const [fast, history, tz] = await Promise.all([currentFast(userId), listFasts(userId), userTimeZone()]);
-  return { fast, history, fmt: formatters(tz), now: Date.now() };
+  const [fast, history, tz, profile] = await Promise.all([currentFast(userId), listFasts(userId), userTimeZone(), getProfileDraft(userId)]);
+  const kg = Number(profile.kg);
+  const cm = Number(profile.heightCm);
+  const underweight = kg > 0 && cm > 0 && bmi(kg, cm) < 18.5;
+  return { fast, history, fmt: formatters(tz), now: Date.now(), aim: profile.aim, underweight };
 }
 
 export default async function FastingPage() {
   const me = await requireUser();
-  const { fast, history, fmt, now } = await load(me.id);
+  const { fast, history, fmt, now, aim, underweight } = await load(me.id);
+  // Gain and underweight users are steered to wide windows: short ones cut intake (see report).
+  const targets = underweight ? TARGETS.filter((h) => h <= 14) : TARGETS;
+  const defaultTarget = underweight ? 12 : DEFAULT_BY_AIM[aim] ?? 14;
 
   const timer = fast ? (
     <section className="panel" aria-label="Current fast">
@@ -44,6 +55,13 @@ export default async function FastingPage() {
       </dl>
       <ActionForm action={endFastAction} className="stack fast-end" submit="End fast" />
       <details className="disclosure">
+        <summary>When to stop</summary>
+        <p className="muted small">
+          End the fast and eat if you feel faint or dizzy and it doesn&apos;t pass, get shaky, sweaty or confused, have chest pain,
+          keep vomiting, or show signs of dehydration. Ending early is always fine.
+        </p>
+      </details>
+      <details className="disclosure">
         <summary>Forgot to tap Start? Change the start time</summary>
         <ActionForm action={moveFastStartAction} submit="Change start" quiet>
           <FastStartField initialLocal={fmt.local(fast.startedAt)} initialIso={fast.startedAt} />
@@ -55,13 +73,22 @@ export default async function FastingPage() {
       <ActionForm action={startFastAction} submit="Start fast">
         <fieldset className="chips">
           <legend>Goal</legend>
-          {TARGETS.map((h) => (
+          {targets.map((h) => (
             <label key={h} className="chip">
-              <input type="radio" name="target" value={h} defaultChecked={h === 16} />
-              <span>{h} hours ({h}:{24 - h})</span>
+              <input type="radio" name="target" value={h} defaultChecked={h === defaultTarget} />
+              <span>{targetLabel(h)}</span>
             </label>
           ))}
         </fieldset>
+        {underweight ? (
+          <p className="muted small">Your BMI is under 18.5, so only shorter fasts are offered. If you&apos;re losing weight without trying, see a doctor.</p>
+        ) : aim === 'gain' ? (
+          <p className="muted small">Fasting tends to make people eat less, which works against gaining. A 12-hour overnight fast with 4 or 5 meals is the easier path.</p>
+        ) : null}
+        <p className="muted small">
+          Fasting helps by making it easier to eat less, not by itself. Fasts over 16 hours have little research behind them.
+          Ask a doctor first if you&apos;re pregnant or breastfeeding, take insulin or other diabetes medicine, or have had an eating disorder.
+        </p>
       </ActionForm>
     </section>
   );

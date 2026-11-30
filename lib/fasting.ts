@@ -20,7 +20,7 @@ function checkTime(d: Date) {
 }
 
 export async function startFast(userId: number, targetHours: number, at: Date = new Date()): Promise<void> {
-  if (!Number.isInteger(targetHours) || targetHours < 12 || targetHours > 72) throw new Error('Target must be 12–72 hours');
+  if (!Number.isInteger(targetHours) || targetHours < 12 || targetHours > 24) throw new Error('Target must be 12–24 hours');
   checkTime(at);
   // The partial unique index also stops a double tap from starting two.
   const rows = await query(

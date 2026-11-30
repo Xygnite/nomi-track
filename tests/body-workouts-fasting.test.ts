@@ -105,9 +105,9 @@ test('only one fast runs at a time, and ending with none running is a no-op', as
   expect(await endFast(a)).toBe(false);
 });
 
-test('fast target must be 12-72 hours', async () => {
-  await expect(startFast(a, 11)).rejects.toThrow('Target must be 12–72 hours');
-  await expect(startFast(a, 73)).rejects.toThrow('Target must be 12–72 hours');
+test('fast target must be 12-24 hours', async () => {
+  await expect(startFast(a, 11)).rejects.toThrow('Target must be 12–24 hours');
+  await expect(startFast(a, 25)).rejects.toThrow('Target must be 12–24 hours');
 });
 
 test('the start time of the running fast can be moved back, not into the future or past 72 h', async () => {
