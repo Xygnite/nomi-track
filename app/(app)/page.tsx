@@ -4,7 +4,7 @@ import CalorieRing from '@/components/CalorieRing';
 import MacroBar from '@/components/MacroBar';
 import WaterTracker from '@/components/WaterTracker';
 import { waterTotal } from '@/lib/water';
-import { MEAL_LABELS } from '@/components/MealPicker';
+import { MEAL_LABELS } from '@/lib/meals';
 import { requireUser } from '@/lib/session';
 import { listFood, totals, MEALS } from '@/lib/food';
 import { getGoals } from '@/lib/goals';

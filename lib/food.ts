@@ -1,8 +1,9 @@
 import { query } from './db';
 import { isIsoDate } from './dates';
 
-export const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'] as const;
-export type Meal = (typeof MEALS)[number];
+import { MEALS, type Meal } from './meals';
+
+export { MEALS, type Meal };
 const SOURCES = ['manual', 'photo', 'barcode'] as const;
 
 export type FoodInput = {

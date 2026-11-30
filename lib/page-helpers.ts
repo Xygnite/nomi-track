@@ -1,7 +1,7 @@
 import { pickDate } from './dates';
 import { userTimeZone } from './session';
 import type { Meal } from './food';
-import { mealForHour } from '@/components/MealPicker';
+import { mealForHour } from './meals';
 
 /** The date a page is showing (from ?date=, else today in the user's time zone) and a sensible default meal. */
 export async function pageDate(searchParams: Promise<Record<string, string | string[] | undefined>>) {
