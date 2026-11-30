@@ -2,6 +2,8 @@ import Link from 'next/link';
 import Mascot from '@/components/Mascot';
 import CalorieRing from '@/components/CalorieRing';
 import MacroBar from '@/components/MacroBar';
+import WaterTracker from '@/components/WaterTracker';
+import { waterTotal } from '@/lib/water';
 import { MEAL_LABELS } from '@/components/MealPicker';
 import { requireUser } from '@/lib/session';
 import { listFood, totals, MEALS } from '@/lib/food';
@@ -16,7 +18,7 @@ const pretty = (d: string) =>
 export default async function TodayPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const me = await requireUser();
   const { date } = await pageDate(searchParams);
-  const [entries, goals] = await Promise.all([listFood(me.id, date), getGoals(me.id)]);
+  const [entries, goals, water] = await Promise.all([listFood(me.id, date), getGoals(me.id), waterTotal(me.id, date)]);
   const t = totals(entries);
   const mood = mascotMood(t.calories, goals.calories);
 
@@ -41,6 +43,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         <MacroBar label="Carbs" value={t.carbs} goal={goals.carbs} color="var(--carbs)" />
         <MacroBar label="Fat" value={t.fat} goal={goals.fat} color="var(--fat)" />
       </section>
+
+      <WaterTracker date={date} total={water} goal={goals.water} />
 
       {MEALS.map((meal) => {
         const items = entries.filter((e) => e.meal === meal);
