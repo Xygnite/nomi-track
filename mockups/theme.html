@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nutri Track – style options</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  body { font-family: Nunito, system-ui, sans-serif; margin: 0; padding: 24px; background: #f4f1ee; color: #3d3340; }
+  h1 { margin: 0 0 4px; } p.lead { margin: 0 0 24px; color: #7a6f7d; }
+  .options { display: flex; gap: 28px; flex-wrap: wrap; }
+  .opt h2 { margin: 0 0 10px; font-size: 18px; }
+  .phone { width: 300px; border-radius: 32px; padding: 18px 16px 70px; background: var(--bg); box-shadow: 0 10px 30px rgba(0,0,0,.12); position: relative; }
+  .top { display: flex; justify-content: space-between; color: var(--muted); font-weight: 700; font-size: 14px; }
+  .hero { text-align: center; margin: 8px 0 4px; }
+  .bubble { display: inline-block; background: var(--card); padding: 6px 12px; border-radius: 14px; font-weight: 700; font-size: 13px; box-shadow: var(--shadow); }
+  .card { background: var(--card); border-radius: 22px; padding: 14px; margin-top: 12px; box-shadow: var(--shadow); }
+  .ring { display: flex; justify-content: center; }
+  .bar { margin: 6px 0; font-size: 12px; font-weight: 700; }
+  .track { height: 10px; border-radius: 99px; background: var(--soft); overflow: hidden; margin-top: 3px; }
+  .fill { height: 100%; border-radius: 99px; }
+  .drops { display: flex; gap: 4px; margin-top: 6px; }
+  .drop { width: 22px; height: 22px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--soft); }
+  .drop.on { background: var(--water); }
+  .meal { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; padding: 6px 0; border-bottom: 2px dashed var(--soft); }
+  .meal:last-child { border: 0; }
+  .plus { position: absolute; right: 18px; bottom: 16px; width: 54px; height: 54px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 30px; display: grid; place-items: center; box-shadow: var(--shadow); }
+  .moods { display: flex; gap: 6px; justify-content: center; margin-top: 12px; }
+  .moods figure { margin: 0; text-align: center; font-size: 11px; color: #7a6f7d; }
+</style>
+</head>
+<body>
+<h1>Nutri Track: pick a style</h1>
+<p class="lead">Three palettes, same layout. The mascot "Nomi" in its four moods: sleepy at 0, happy on the way, proud near the goal, worried well over.</p>
+<div class="options" id="options"></div>
+<script>
+const palettes = {
+  A: { name: 'A · Peach & mint', bg: '#fff6ef', card: '#ffffff', soft: '#fde5d6', primary: '#ff8f6b', accent: '#7fd6b4', p: '#ff8f6b', c: '#ffc25c', f: '#b79cf0', water: '#7cc6f2', body: '#ffb38a', cheek: '#ff8f8f', leaf: '#6cc99c', muted: '#a08a80' },
+  B: { name: 'B · Lavender & pink', bg: '#f7f2ff', card: '#ffffff', soft: '#ebe2fb', primary: '#a98bf0', accent: '#ff9cc2', p: '#ff9cc2', c: '#ffcf7a', f: '#8fd3c8', water: '#8fb8f5', body: '#c9b4ff', cheek: '#ff9cc2', leaf: '#7fd6a8', muted: '#9688ad' },
+  C: { name: 'C · Mint & lemon', bg: '#f1fbf6', card: '#ffffff', soft: '#d8f1e5', primary: '#4fc59a', accent: '#ffd95c', p: '#ff9d7a', c: '#ffd95c', f: '#9fb6ff', water: '#6fc4e8', body: '#9fe3c2', cheek: '#ffa3a3', leaf: '#3faf80', muted: '#7d9a8e' },
+};
+function nomi(pal, mood, size) {
+  const eyes = {
+    sleepy: '<path d="M38 52 q6 4 12 0 M70 52 q6 4 12 0" stroke="#3d3340" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    happy: '<circle cx="44" cy="52" r="5" fill="#3d3340"/><circle cx="76" cy="52" r="5" fill="#3d3340"/><circle cx="46" cy="50" r="1.6" fill="#fff"/><circle cx="78" cy="50" r="1.6" fill="#fff"/>',
+    proud: '<path d="M38 54 q6 -7 12 0 M70 54 q6 -7 12 0" stroke="#3d3340" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    worried: '<circle cx="44" cy="54" r="5" fill="#3d3340"/><circle cx="76" cy="54" r="5" fill="#3d3340"/><path d="M36 44 l12 -4 M84 44 l-12 -4" stroke="#3d3340" stroke-width="3" stroke-linecap="round"/>',
+  }[mood];
+  const mouth = {
+    sleepy: '<ellipse cx="60" cy="68" rx="4" ry="3" fill="#3d3340"/><text x="88" y="30" font-size="14" font-weight="800" fill="#3d3340">z</text>',
+    happy: '<path d="M52 64 q8 8 16 0" stroke="#3d3340" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    proud: '<path d="M50 63 q10 12 20 0 z" fill="#3d3340"/><path d="M95 22 l3 6 6 1 -5 4 1 6 -5 -3 -5 3 1 -6 -5 -4 6 -1z" fill="' + pal.accent + '"/>',
+    worried: '<path d="M52 70 q8 -7 16 0" stroke="#3d3340" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M92 40 q4 8 0 10 q-4 -2 0 -10z" fill="' + pal.water + '"/>',
+  }[mood];
+  return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="Nomi, ${mood}">
+    <path d="M60 22 q-2 -12 10 -16 q2 12 -10 16z" fill="${pal.leaf}"/>
+    <ellipse cx="60" cy="66" rx="44" ry="40" fill="${pal.body}"/>
+    <ellipse cx="60" cy="100" rx="30" ry="5" fill="rgba(0,0,0,.06)"/>
+    <ellipse cx="34" cy="64" rx="7" ry="4.5" fill="${pal.cheek}" opacity=".6"/>
+    <ellipse cx="86" cy="64" rx="7" ry="4.5" fill="${pal.cheek}" opacity=".6"/>
+    ${eyes}${mouth}</svg>`;
+}
+function ring(pal) {
+  const r = 52, c = 2 * Math.PI * r, pct = 0.62;
+  return `<svg width="150" height="150" viewBox="0 0 150 150">
+    <circle cx="75" cy="75" r="${r}" stroke="${pal.soft}" stroke-width="14" fill="none"/>
+    <circle cx="75" cy="75" r="${r}" stroke="${pal.primary}" stroke-width="14" fill="none" stroke-linecap="round"
+      stroke-dasharray="${c * pct} ${c}" transform="rotate(-90 75 75)"/>
+    <text x="75" y="72" text-anchor="middle" font-size="26" font-weight="800" fill="#3d3340">1,240</text>
+    <text x="75" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="${pal.muted}">760 kcal left</text></svg>`;
+}
+const bar = (label, v, max, color) => `<div class="bar">${label} <span style="float:right">${v} / ${max} g</span>
+  <div class="track"><div class="fill" style="width:${Math.min(100, v / max * 100)}%;background:${color}"></div></div></div>`;
+for (const [key, pal] of Object.entries(palettes)) {
+  const vars = `--bg:${pal.bg};--card:${pal.card};--soft:${pal.soft};--primary:${pal.primary};--water:${pal.water};--muted:${pal.muted};--shadow:0 4px 14px rgba(80,60,90,.08)`;
+  document.getElementById('options').insertAdjacentHTML('beforeend', `
+  <div class="opt"><h2>${pal.name}</h2>
+    <div class="phone" style="${vars}">
+      <div class="top"><span>‹ Mon, Nov 30 ›</span><span>⚙</span></div>
+      <div class="hero">${nomi(pal, 'happy', 96)}<br><span class="bubble">Nice start! Keep going 🌱</span></div>
+      <div class="card"><div class="ring">${ring(pal)}</div>
+        ${bar('Protein', 62, 100, pal.p)}${bar('Carbs', 140, 250, pal.c)}${bar('Fat', 30, 65, pal.f)}</div>
+      <div class="card"><div class="bar">Water <span style="float:right">1000 / 2000 ml</span></div>
+        <div class="drops">${[1,1,1,1,0,0,0,0].map(o => `<div class="drop ${o ? 'on' : ''}"></div>`).join('')}</div></div>
+      <div class="card"><div class="meal"><span>🍳 Breakfast</span><span>420</span></div>
+        <div class="meal"><span>🍱 Lunch</span><span>820</span></div><div class="meal"><span>🍲 Dinner</span><span>–</span></div></div>
+      <div class="plus">+</div>
+    </div>
+    <div class="moods">${['sleepy','happy','proud','worried'].map(m => `<figure>${nomi(pal, m, 56)}<figcaption>${m}</figcaption></figure>`).join('')}</div>
+  </div>`);
+}
+</script>
+</body>
+</html>
