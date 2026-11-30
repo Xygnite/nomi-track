@@ -81,3 +81,29 @@ create table if not exists ai_providers (
 insert into ai_providers (position, preset, model, api_key_enc)
   select 1, preset, model, api_key_enc from ai_settings
   where api_key_enc is not null and not exists (select 1 from ai_providers);
+
+-- height for BMI
+alter table users add column if not exists height_cm double precision;
+
+create table if not exists workouts (
+  id serial primary key,
+  user_id int not null references users on delete cascade,
+  date date not null,
+  kind text not null,
+  minutes int not null,
+  calories int not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists workouts_user_date on workouts (user_id, date);
+
+-- ended_at is null while the fast is running. At most one running fast per user.
+create table if not exists fasts (
+  id serial primary key,
+  user_id int not null references users on delete cascade,
+  started_at timestamptz not null,
+  ended_at timestamptz,
+  target_hours int not null,
+  created_at timestamptz not null default now()
+);
+create unique index if not exists fasts_one_running on fasts (user_id) where ended_at is null;
+create index if not exists fasts_user_started on fasts (user_id, started_at);

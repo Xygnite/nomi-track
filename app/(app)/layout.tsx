@@ -10,6 +10,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <main className="page">{children}</main>
       <nav className="tabbar" aria-label="Main">
         <Link href="/">Today</Link>
+        <Link href="/fasting">Fasting</Link>
         <Link href="/weight">Weight</Link>
         <Link href="/settings">Settings</Link>
         {user.role === 'admin' && <Link href="/admin">Admin</Link>}

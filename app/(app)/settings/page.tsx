@@ -2,7 +2,8 @@ import ActionForm from '@/components/ActionForm';
 import ThemePicker from '@/components/ThemePicker';
 import { requireUser } from '@/lib/session';
 import { getGoals, type Goals } from '@/lib/goals';
-import { changePasswordAction, logoutAction, saveGoalsAction } from './actions';
+import { getHeight } from '@/lib/body';
+import { changePasswordAction, logoutAction, saveGoalsAction, saveHeightAction } from './actions';
 
 const GOAL_FIELDS: [keyof Goals, string, number][] = [
   ['calories', 'Calories (kcal)', 10000],
@@ -14,7 +15,7 @@ const GOAL_FIELDS: [keyof Goals, string, number][] = [
 
 export default async function SettingsPage() {
   const me = await requireUser();
-  const goals = await getGoals(me.id);
+  const [goals, height] = await Promise.all([getGoals(me.id), getHeight(me.id)]);
   return (
     <>
       <h1>Settings</h1>
@@ -33,6 +34,15 @@ export default async function SettingsPage() {
               </label>
             ))}
           </div>
+        </ActionForm>
+      </section>
+      <section className="card">
+        <h2>Body</h2>
+        <ActionForm action={saveHeightAction} className="row" submit="Save">
+          <label className="field grow">
+            Height (cm), for BMI
+            <input name="height" type="number" inputMode="decimal" step="0.1" min={100} max={250} defaultValue={height ?? undefined} required />
+          </label>
         </ActionForm>
       </section>
       <section className="card">

@@ -6,6 +6,7 @@ import { clearSessionCookie, requireUser, sessionToken } from '@/lib/session';
 import { revalidatePath } from 'next/cache';
 import { changeOwnPassword, setTheme, UserError } from '@/lib/users';
 import { parseGoals, saveGoals } from '@/lib/goals';
+import { setHeight } from '@/lib/body';
 import type { FormState } from '@/components/ActionForm';
 
 export async function changePasswordAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -26,6 +27,18 @@ export async function saveGoalsAction(_: FormState, fd: FormData): Promise<FormS
   if (typeof goals === 'string') return { error: goals };
   await saveGoals(me.id, goals);
   return { ok: 'Goals saved' };
+}
+
+export async function saveHeightAction(_: FormState, fd: FormData): Promise<FormState> {
+  const me = await requireUser();
+  const raw = String(fd.get('height') ?? '').replace(',', '.');
+  try {
+    await setHeight(me.id, raw ? Number(raw) : NaN);
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+  revalidatePath('/weight');
+  return { ok: 'Height saved' };
 }
 
 export async function saveThemeAction(_: FormState, fd: FormData): Promise<FormState> {
