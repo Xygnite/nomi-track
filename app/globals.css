@@ -145,6 +145,7 @@ a.entry:hover { color: var(--focus); }
 .btn-small { min-height: 32px; padding: 0 var(--space-sm); font-size: var(--text-sm); }
 .btn-small::after { content: ''; position: absolute; inset: calc(-1 * var(--space-2xs)); }
 .btn-icon { width: 32px; padding: 0; }
+.btn[aria-pressed='true'] { background: var(--primary); color: var(--primary-text); box-shadow: none; }
 label.btn:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .field { display: flex; flex-direction: column; gap: var(--space-2xs); font-weight: 800; font-size: var(--text-sm); min-width: 0; }

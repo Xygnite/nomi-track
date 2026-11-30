@@ -1,21 +1,14 @@
 import ActionForm from '@/components/ActionForm';
 import ThemePicker from '@/components/ThemePicker';
 import { requireUser } from '@/lib/session';
-import { getGoals, type Goals } from '@/lib/goals';
-import { getHeight } from '@/lib/body';
+import { getGoals } from '@/lib/goals';
+import { getHeight, latestWeight } from '@/lib/body';
+import GoalFields from '@/components/GoalFields';
 import { changePasswordAction, logoutAction, saveGoalsAction, saveHeightAction } from './actions';
-
-const GOAL_FIELDS: [keyof Goals, string, number][] = [
-  ['calories', 'Calories (kcal)', 10000],
-  ['protein', 'Protein (g)', 1000],
-  ['carbs', 'Carbs (g)', 1000],
-  ['fat', 'Fat (g)', 1000],
-  ['water', 'Water (ml)', 10000],
-];
 
 export default async function SettingsPage() {
   const me = await requireUser();
-  const [goals, height] = await Promise.all([getGoals(me.id), getHeight(me.id)]);
+  const [goals, height, kg] = await Promise.all([getGoals(me.id), getHeight(me.id), latestWeight(me.id)]);
   return (
     <>
       <div className="screen-head"><h1>Settings</h1></div>
@@ -28,14 +21,7 @@ export default async function SettingsPage() {
           <section className="panel" aria-labelledby="goals-h">
             <h2 id="goals-h">Daily goals</h2>
             <ActionForm action={saveGoalsAction} submit="Save goals">
-              <div className="grid2">
-                {GOAL_FIELDS.map(([name, label, max]) => (
-                  <label key={name} className="field">
-                    {label}
-                    <input name={name} type="number" inputMode="numeric" min={0} max={max} defaultValue={goals[name]} required />
-                  </label>
-                ))}
-              </div>
+              <GoalFields goals={goals} hasBody={height !== null && kg !== null} />
             </ActionForm>
           </section>
           <section className="panel" aria-labelledby="body-h">

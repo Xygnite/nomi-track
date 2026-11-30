@@ -26,6 +26,8 @@ export async function saveGoalsAction(_: FormState, fd: FormData): Promise<FormS
   const goals = parseGoals(Object.fromEntries(fd));
   if (typeof goals === 'string') return { error: goals };
   await saveGoals(me.id, goals);
+  revalidatePath('/settings'); // the form remounts after a save and reads the goals again
+  revalidatePath('/');
   return { ok: 'Goals saved' };
 }
 

@@ -9,6 +9,7 @@ export default async function AddMenuPage({ searchParams }: { searchParams: Prom
       <div className="screen-head"><h1>Add food</h1></div>
       <div className="choices">
         <Link className="choice" href={`/add/photo${q}`}>Snap a photo<small>The AI guesses, you check it</small></Link>
+        <Link className="choice" href={`/add/describe${q}`}>Describe it<small>Type what you ate, the AI works out the rest</small></Link>
         <Link className="choice" href={`/add/barcode${q}`}>Scan a barcode<small>Exact label numbers</small></Link>
         <Link className="choice" href={`/add/manual${q}`}>Type it in<small>Name and calories</small></Link>
       </div>

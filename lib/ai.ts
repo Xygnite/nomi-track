@@ -1,4 +1,7 @@
 import { getAiConfigs, type AiConfig } from './ai-settings';
+import { bmi, bmiCategory } from './body';
+import { parseGoals, type Goals } from './goals';
+import { ACTIVITY, AIMS, type GoalProfile } from './goal-profile';
 
 export type FoodGuess = { name: string; portion: string; calories: number; protein: number; carbs: number; fat: number };
 
@@ -18,6 +21,12 @@ const PROMPTS = {
     '(or 100 g if no serving is given; say which in "portion"). Reply with JSON only, no other text: ' +
     '{"items":[{"name":string,"portion":string,"calories":number,"protein":number,"carbs":number,"fat":number}]} ' +
     'Calories in kcal, macros in grams. If you cannot read it, reply {"items":[]}.',
+  text:
+    'You are a nutrition assistant. Below is what someone ate, in their own words. List each food. ' +
+    'Use the amount they give; if they give none, assume one typical single-person portion. ' +
+    'Always say the portion you used in "portion", with grams or ml where it helps (e.g. "1 bowl, 250 g"). ' +
+    'Reply with JSON only, no other text: {"items":[{"name":string,"portion":string,"calories":number,"protein":number,"carbs":number,"fat":number}]} ' +
+    'Calories in kcal, macros in grams, for that portion. If it is not food, reply {"items":[]}.\n\nWhat they ate: ',
 };
 
 const num = (v: unknown) => (typeof v === 'number' ? v : typeof v === 'string' ? Number(v) : NaN);
@@ -27,21 +36,25 @@ const macro = (v: unknown) => {
   return Number.isFinite(n) && n > 0 ? round1(Math.min(n, 1000)) : 0;
 };
 
-export function parseFoodGuesses(text: string): FoodGuess[] {
+/** The JSON in a model's reply, tolerating code fences and text around it; undefined when there is none. */
+function extractJson(text: string): unknown {
   const cleaned = text.replace(/```(?:json)?/gi, '').trim();
-  let data: unknown;
   try {
-    data = JSON.parse(cleaned);
+    return JSON.parse(cleaned);
   } catch {
     const start = cleaned.search(/[[{]/);
     const end = Math.max(cleaned.lastIndexOf(']'), cleaned.lastIndexOf('}'));
-    if (start < 0 || end <= start) return [];
+    if (start < 0 || end <= start) return undefined;
     try {
-      data = JSON.parse(cleaned.slice(start, end + 1));
+      return JSON.parse(cleaned.slice(start, end + 1));
     } catch {
-      return [];
+      return undefined;
     }
   }
+}
+
+export function parseFoodGuesses(text: string): FoodGuess[] {
+  const data = extractJson(text);
   const items = Array.isArray(data) ? data : (data as { items?: unknown })?.items;
   if (!Array.isArray(items)) return [];
   return items.flatMap((it): FoodGuess[] => {
@@ -111,6 +124,34 @@ export async function analyzeFoodImage(
     fetchFn,
   );
   return parseFoodGuesses(text);
+}
+
+/** Estimates foods, portions and nutrients from a typed description, e.g. "2 eggs and toast". */
+export async function analyzeFoodText(description: string, fetchFn: typeof fetch = fetch): Promise<FoodGuess[]> {
+  return parseFoodGuesses(await chat(PROMPTS.text + description, fetchFn));
+}
+
+/** The AI's goals, held to the same limits as the Settings form, or null when the reply is unusable. */
+export function parseGoalSuggestion(text: string): { goals: Goals; reason: string } | null {
+  const data = extractJson(text) as Record<string, unknown> | undefined;
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const goals = parseGoals(data);
+  if (typeof goals === 'string') return null;
+  return { goals, reason: typeof data.reason === 'string' ? data.reason.trim().slice(0, 300) : '' };
+}
+
+/** Daily goals suggested for one adult's body, activity and aim. */
+export async function suggestGoals(p: GoalProfile, fetchFn: typeof fetch = fetch): Promise<{ goals: Goals; reason: string } | null> {
+  const b = bmi(p.kg, p.heightCm);
+  const prompt =
+    'You are a nutrition assistant. Suggest daily intake goals for this adult. ' +
+    `Sex: ${p.sex}. Age: ${p.age}. Height: ${p.heightCm} cm. Weight: ${p.kg} kg. BMI: ${b} (${bmiCategory(b)}). ` +
+    `Activity: ${ACTIVITY[p.activity]}. Aim: ${AIMS[p.aim]}. ` +
+    'Use standard guidance: resting needs from Mifflin-St Jeor times an activity factor; for losing or gaining, a moderate ' +
+    'change of about 300 to 500 kcal a day, never below 1200 kcal; protein about 1.2 to 2 g per kg; water about 30 to 35 ml per kg. ' +
+    'Reply with JSON only, no other text: {"calories":number,"protein":number,"carbs":number,"fat":number,"water":number,"reason":string} ' +
+    'with calories in kcal, protein, carbs and fat in grams, water in ml, and reason as one short sentence a person can read.';
+  return parseGoalSuggestion(await chat(prompt, fetchFn));
 }
 
 /** Checks a single service (no fallback), for the admin page's Test button. */

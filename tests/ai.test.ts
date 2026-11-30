@@ -4,7 +4,8 @@ import { freshDb, rerunSchema } from './helpers/db';
 import { query } from '@/lib/db';
 import { encryptSecret, decryptSecret } from '@/lib/crypto';
 import { addProvider, listProviders, removeProvider, moveProvider, getAiConfigs, SettingsError } from '@/lib/ai-settings';
-import { parseFoodGuesses, analyzeFoodImage, testAi } from '@/lib/ai';
+import { parseFoodGuesses, analyzeFoodImage, analyzeFoodText, parseGoalSuggestion, suggestGoals, testAi } from '@/lib/ai';
+import { parseGoalAnswers } from '@/lib/goal-profile';
 
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
 const OPENROUTER = 'https://openrouter.ai/api/v1/chat/completions';
@@ -190,4 +191,50 @@ test('testAi checks one service on its own', async () => {
   expect(bad.ok).toBe(false);
   expect(bad.message).toContain('401');
   expect((await testAi(9999, fakeFetch({}))).ok).toBe(false);
+});
+
+test('a typed description is sent as text and comes back as guesses with a portion', async () => {
+  await geminiThenOpenRouter();
+  let sent: unknown;
+  const fetchFn = (async (_url: string, init: RequestInit) => {
+    sent = JSON.parse(String(init.body)).messages[0].content;
+    return new Response(JSON.stringify(reply('{"items":[{"name":"Fried rice","portion":"1 plate, 300 g","calories":520,"protein":12,"carbs":70,"fat":20}]}')));
+  }) as unknown as typeof fetch;
+  expect(await analyzeFoodText('a plate of fried rice', fetchFn)).toEqual([
+    { name: 'Fried rice', portion: '1 plate, 300 g', calories: 520, protein: 12, carbs: 70, fat: 20 },
+  ]);
+  expect(typeof sent).toBe('string');
+  expect(sent).toContain('What they ate: a plate of fried rice');
+});
+
+test('a goal suggestion is held to the Settings limits and keeps its reason', async () => {
+  const good = '```json\n{"calories":1850.4,"protein":120,"carbs":200,"fat":60,"water":2300,"reason":"A 400 kcal deficit for steady loss."}\n```';
+  expect(parseGoalSuggestion(good)).toEqual({
+    goals: { calories: 1850, protein: 120, carbs: 200, fat: 60, water: 2300 },
+    reason: 'A 400 kcal deficit for steady loss.',
+  });
+  expect(parseGoalSuggestion('{"calories":300,"protein":50,"carbs":20,"fat":10,"water":2000}')).toBeNull(); // under 500 kcal
+  expect(parseGoalSuggestion('{"calories":2000,"protein":100}')).toBeNull(); // missing fields
+  expect(parseGoalSuggestion('no idea')).toBeNull();
+});
+
+test('suggestGoals sends the body, activity and aim to the AI', async () => {
+  await geminiThenOpenRouter();
+  let sent = '';
+  const fetchFn = (async (_url: string, init: RequestInit) => {
+    sent = JSON.parse(String(init.body)).messages[0].content;
+    return new Response(JSON.stringify(reply('{"calories":2100,"protein":110,"carbs":250,"fat":70,"water":2400,"reason":"Maintenance."}')));
+  }) as unknown as typeof fetch;
+  const out = await suggestGoals({ sex: 'female', age: 30, activity: 'active', aim: 'keep', kg: 68.4, heightCm: 172 }, fetchFn);
+  expect(out?.goals.calories).toBe(2100);
+  expect(sent).toContain('Weight: 68.4 kg. BMI: 23.1 (Healthy)');
+  expect(sent).toContain('Aim: Keep my weight');
+});
+
+test('goal answers are checked before any AI call', () => {
+  expect(parseGoalAnswers({ age: 30, sex: 'male', activity: 'light', aim: 'lose' })).toEqual({ age: 30, sex: 'male', activity: 'light', aim: 'lose' });
+  expect(parseGoalAnswers({ age: 15, sex: 'male', activity: 'light', aim: 'lose' })).toMatch(/Age/);
+  expect(parseGoalAnswers({ age: 30, sex: 'x', activity: 'light', aim: 'lose' })).toMatch(/female or male/);
+  expect(parseGoalAnswers({ age: 30, sex: 'male', activity: 'couch', aim: 'lose' })).toMatch(/active/);
+  expect(parseGoalAnswers({ age: 30, sex: 'male', activity: 'light', aim: 'toString' })).toMatch(/aim/);
 });
