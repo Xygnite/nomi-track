@@ -19,12 +19,12 @@ export default function ReviewList({
       <p className="muted">Check the guesses and fix anything that looks off.</p>
       {rows.map((r, i) => (
         <div key={r.key} className="review-row">
-          <div className="row">
+          <div className="row bottom">
             <label className="field grow">
               Food {r.portion && <span className="muted small">({r.portion})</span>}
               <input name={`items.${i}.name`} defaultValue={r.name} maxLength={100} required />
             </label>
-            <button type="button" className="btn btn-small" aria-label={`Remove ${r.name}`}
+            <button type="button" className="btn btn-small btn-icon btn-quiet" aria-label={`Remove ${r.name}`}
               onClick={() => setRows(rows.filter((x) => x.key !== r.key))}>✕</button>
           </div>
           <div className="grid4">
@@ -37,7 +37,7 @@ export default function ReviewList({
       ))}
       {rows.length > 0 && <MealPicker value={meal} />}
       {state.error && <p className="error" role="alert">{state.error}</p>}
-      <button className="btn btn-primary" disabled={pending || rows.length === 0}>
+      <button type="submit" className="btn btn-primary" disabled={pending || rows.length === 0}>
         {pending ? 'Saving…' : `Save ${rows.length} item${rows.length === 1 ? '' : 's'}`}
       </button>
     </form>

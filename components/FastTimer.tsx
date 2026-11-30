@@ -21,7 +21,7 @@ export default function FastTimer({ startedAt, targetHours, serverNow }: { start
   const done = elapsed >= target;
   const r = 52;
   const c = 2 * Math.PI * r;
-  const label = done ? 'Goal reached! 🎉' : `${hms(target - elapsed)} to go`;
+  const label = done ? 'Goal reached!' : `${hms(target - elapsed)} to go`;
   return (
     <svg width="180" height="180" viewBox="0 0 150 150" role="img" aria-label={`Fasting for ${hms(elapsed)} of ${targetHours} hours. ${label}`}>
       <circle cx="75" cy="75" r={r} strokeWidth="14" fill="none" style={{ stroke: 'var(--soft)' }} />

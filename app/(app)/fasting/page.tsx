@@ -32,60 +32,72 @@ export default async function FastingPage() {
   const me = await requireUser();
   const { fast, history, fmt, now } = await load(me.id);
 
+  const timer = fast ? (
+    <section className="panel" aria-label="Current fast">
+      <div className="center fast-ring">
+        <FastTimer startedAt={fast.startedAt} targetHours={fast.targetHours} serverNow={now} />
+      </div>
+      <dl className="facts">
+        <div><dt>Goal</dt><dd>{fast.targetHours} h</dd></div>
+        <div><dt>Started</dt><dd>{fmt.when(fast.startedAt)}</dd></div>
+        <div><dt>Ends</dt><dd>{fmt.when(new Date(new Date(fast.startedAt).getTime() + fast.targetHours * 3600_000).toISOString())}</dd></div>
+      </dl>
+      <ActionForm action={endFastAction} className="stack fast-end" submit="End fast" />
+      <details className="disclosure">
+        <summary>Forgot to tap Start? Change the start time</summary>
+        <ActionForm action={moveFastStartAction} submit="Change start" quiet>
+          <FastStartField initialLocal={fmt.local(fast.startedAt)} initialIso={fast.startedAt} />
+        </ActionForm>
+      </details>
+    </section>
+  ) : (
+    <section className="panel" aria-label="Start a fast">
+      <ActionForm action={startFastAction} submit="Start fast">
+        <fieldset className="chips">
+          <legend>Goal</legend>
+          {TARGETS.map((h) => (
+            <label key={h} className="chip">
+              <input type="radio" name="target" value={h} defaultChecked={h === 16} />
+              <span>{h} hours ({h}:{24 - h})</span>
+            </label>
+          ))}
+        </fieldset>
+      </ActionForm>
+    </section>
+  );
+
   return (
     <>
-      <h1>⏳ Fasting</h1>
-      {fast ? (
-        <section className="card stack">
-          <div className="center">
-            <FastTimer startedAt={fast.startedAt} targetHours={fast.targetHours} serverNow={now} />
-            <p className="muted small">
-              {fast.targetHours} h goal · started {fmt.when(fast.startedAt)} · ends{' '}
-              {fmt.when(new Date(new Date(fast.startedAt).getTime() + fast.targetHours * 3600_000).toISOString())}
-            </p>
-          </div>
-          <ActionForm action={endFastAction} className="center" submit="End fast" />
-          <details>
-            <summary className="muted small">Forgot to tap Start? Change the start time</summary>
-            <ActionForm action={moveFastStartAction} submit="Change start">
-              <FastStartField initialLocal={fmt.local(fast.startedAt)} initialIso={fast.startedAt} />
-            </ActionForm>
-          </details>
-        </section>
+      <div className="screen-head"><h1>Fasting</h1></div>
+      {history.length === 0 ? (
+        <div className="narrow">{timer}</div>
       ) : (
-        <section className="card">
-          <ActionForm action={startFastAction} className="row" submit="Start fast">
-            <label className="field grow">
-              Goal
-              <select name="target" defaultValue={16}>
-                {TARGETS.map((h) => (
-                  <option key={h} value={h}>{h} hours ({h}:{24 - h})</option>
-                ))}
-              </select>
-            </label>
-          </ActionForm>
-        </section>
-      )}
-
-      {history.length > 0 && (
-        <section className="card">
-          <h2>Past fasts</h2>
-          {history.map((f) => {
-            const ms = new Date(f.endedAt!).getTime() - new Date(f.startedAt).getTime();
-            const hit = ms >= f.targetHours * 3600_000;
-            return (
-              <form key={f.id} action={deleteFastAction} className="entry row between">
-                <input type="hidden" name="id" value={f.id} />
-                <span>
-                  {fmt.when(f.startedAt)}
-                  <br />
-                  <span className="muted small">{duration(ms)} of {f.targetHours} h {hit ? '✅' : '—'}</span>
-                </span>
-                <button className="btn btn-small" aria-label={`Delete fast from ${fmt.when(f.startedAt)}`}>✕</button>
-              </form>
-            );
-          })}
-        </section>
+        <div className="split">
+          <div className="pinned">{timer}</div>
+          <section className="panel" aria-labelledby="past-h">
+            <h2 id="past-h">Past fasts</h2>
+            <div>
+              {history.map((f) => {
+                const ms = new Date(f.endedAt!).getTime() - new Date(f.startedAt).getTime();
+                const hit = ms >= f.targetHours * 3600_000;
+                return (
+                  <form key={f.id} action={deleteFastAction} className="entry">
+                    <input type="hidden" name="id" value={f.id} />
+                    <span className="entry-name">
+                      {fmt.when(f.startedAt)}
+                      <br />
+                      <span className="muted small num">{duration(ms)} of {f.targetHours} h</span>
+                    </span>
+                    <span className="row">
+                      {hit && <span className="hit">Goal met</span>}
+                      <button type="submit" className="btn btn-small btn-icon btn-quiet" aria-label={`Delete fast from ${fmt.when(f.startedAt)}`}>✕</button>
+                    </span>
+                  </form>
+                );
+              })}
+            </div>
+          </section>
+        </div>
       )}
     </>
   );

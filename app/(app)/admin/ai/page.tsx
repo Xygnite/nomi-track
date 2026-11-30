@@ -8,9 +8,9 @@ export default async function AiSetupPage() {
   await requireAdmin(); // layouts don't guard RSC requests on their own
   const providers = await listProviders();
   return (
-    <>
-      <section className="card stack">
-        <h2>AI for photos</h2>
+    <div className="split wide-first">
+      <section className="panel stack" aria-labelledby="ai-h">
+        <h2 id="ai-h">AI for photos</h2>
         <p className="muted">
           Photos go to the first service. If it fails (busy, over its limit, bad key, no answer), the next one is
           tried automatically.
@@ -29,22 +29,22 @@ export default async function AiSetupPage() {
                 </span>
               </div>
               <div className="row wrap">
-                <ActionForm action={testProviderAction} className="inline" submit="Test">
+                <ActionForm action={testProviderAction} className="inline" submit="Test" quiet>
                   <input type="hidden" name="id" value={p.id} />
                 </ActionForm>
                 <form action={moveProviderAction} className="inline">
                   <input type="hidden" name="id" value={p.id} />
                   <input type="hidden" name="dir" value="up" />
-                  <button className="btn btn-small" disabled={i === 0} aria-label={`Move ${PRESETS[p.preset].name} up`}>↑</button>
+                  <button type="submit" className="btn btn-small btn-icon btn-quiet" disabled={i === 0} aria-label={`Move ${PRESETS[p.preset].name} up`}>↑</button>
                 </form>
                 <form action={moveProviderAction} className="inline">
                   <input type="hidden" name="id" value={p.id} />
                   <input type="hidden" name="dir" value="down" />
-                  <button className="btn btn-small" disabled={i === providers.length - 1} aria-label={`Move ${PRESETS[p.preset].name} down`}>↓</button>
+                  <button type="submit" className="btn btn-small btn-icon btn-quiet" disabled={i === providers.length - 1} aria-label={`Move ${PRESETS[p.preset].name} down`}>↓</button>
                 </form>
                 <form action={removeProviderAction} className="inline">
                   <input type="hidden" name="id" value={p.id} />
-                  <button className="btn btn-small" aria-label={`Remove ${PRESETS[p.preset].name}`}>Remove</button>
+                  <button type="submit" className="btn btn-small btn-quiet" aria-label={`Remove ${PRESETS[p.preset].name}`}>Remove</button>
                 </form>
               </div>
             </li>
@@ -52,8 +52,8 @@ export default async function AiSetupPage() {
         </ol>
       </section>
 
-      <section className="card">
-        <h2>Add a service</h2>
+      <section className="panel" aria-labelledby="add-ai-h">
+        <h2 id="add-ai-h">Add a service</h2>
         <p className="muted small">
           Free keys: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a>,{' '}
           <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">OpenRouter</a>,{' '}
@@ -68,6 +68,6 @@ export default async function AiSetupPage() {
           </label>
         </ActionForm>
       </section>
-    </>
+    </div>
   );
 }

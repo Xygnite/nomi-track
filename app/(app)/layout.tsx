@@ -1,20 +1,27 @@
 import Link from 'next/link';
 import { requireUser } from '@/lib/session';
 import TimeZoneSync from '@/components/TimeZoneSync';
+import NavLinks from '@/components/NavLinks';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
+  const links = [
+    { href: '/', label: 'Today' },
+    { href: '/fasting', label: 'Fasting' },
+    { href: '/weight', label: 'Weight' },
+    { href: '/settings', label: 'Settings' },
+    ...(user.role === 'admin' ? [{ href: '/admin', label: 'Admin' }] : []),
+  ];
   return (
     <>
       <TimeZoneSync />
-      <main className="page">{children}</main>
-      <nav className="tabbar" aria-label="Main">
-        <Link href="/">Today</Link>
-        <Link href="/fasting">Fasting</Link>
-        <Link href="/weight">Weight</Link>
-        <Link href="/settings">Settings</Link>
-        {user.role === 'admin' && <Link href="/admin">Admin</Link>}
+      <nav className="appnav" aria-label="Main">
+        <div className="appnav-inner">
+          <Link href="/" className="wordmark">Nutri Track</Link>
+          <NavLinks links={links} className="navlinks" />
+        </div>
       </nav>
+      <main className="page">{children}</main>
     </>
   );
 }

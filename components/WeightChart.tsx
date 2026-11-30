@@ -1,5 +1,5 @@
 export default function WeightChart({ points }: { points: { date: string; kg: number }[] }) {
-  if (points.length === 0) return <p className="muted center">Add your first weight to see a chart 📈</p>;
+  if (points.length === 0) return <p className="muted center">Add your first weight to see a chart.</p>;
   const W = 320, H = 160, PAD = 24;
   const kgs = points.map((p) => p.kg);
   const min = Math.min(...kgs), max = Math.max(...kgs);

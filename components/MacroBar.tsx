@@ -2,7 +2,7 @@ export default function MacroBar({ label, value, goal, color }: { label: string;
   const pct = goal > 0 ? Math.min(100, (value / goal) * 100) : 0;
   return (
     <div className="bar">
-      <div className="row between">
+      <div className="bar-head">
         <span>{label}</span>
         <span>{value} / {goal} g</span>
       </div>

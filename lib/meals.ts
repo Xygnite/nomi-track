@@ -3,10 +3,10 @@ export const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'] as const;
 export type Meal = (typeof MEALS)[number];
 
 export const MEAL_LABELS: Record<Meal, string> = {
-  breakfast: '🍳 Breakfast',
-  lunch: '🍱 Lunch',
-  dinner: '🍲 Dinner',
-  snack: '🍪 Snack',
+  breakfast: 'Breakfast',
+  lunch: 'Lunch',
+  dinner: 'Dinner',
+  snack: 'Snack',
 };
 
 export function mealForHour(hour: number): Meal {

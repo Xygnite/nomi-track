@@ -11,18 +11,18 @@ export default async function EditFoodPage({ params }: { params: Promise<{ id: s
   const entry = Number.isInteger(id) ? await getFood(me.id, id) : null;
   if (!entry) notFound();
   return (
-    <>
-      <h1>Edit food</h1>
-      <section className="card">
+    <div className="narrow">
+      <div className="screen-head"><h1>Edit food</h1></div>
+      <section className="panel">
         <FoodForm initial={entry} id={entry.id} />
       </section>
-      <form action={deleteFoodAction} className="card row between">
+      <form action={deleteFoodAction} className="danger-row">
         <input type="hidden" name="id" value={entry.id} />
         <input type="hidden" name="date" value={entry.date} />
         <span className="muted">Remove this entry?</span>
-        <button className="btn btn-danger">Delete</button>
+        <button type="submit" className="btn btn-danger">Delete</button>
       </form>
-      <Link href={`/?date=${entry.date}`} className="add-link">‹ Back to the day</Link>
-    </>
+      <Link href={`/?date=${entry.date}`} className="back">Back to the day</Link>
+    </div>
   );
 }

@@ -55,12 +55,12 @@ export default function PhotoLogger({ date, meal, mode, isAdmin }: { date: strin
   const picker = (
     <div className="row wrap">
       <label className="btn btn-primary">
-        📸 Take photo
-        <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+        Take photo
+        <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
       </label>
-      <label className="btn">
-        🖼️ Choose photo
-        <input type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+      <label className="btn btn-quiet">
+        Choose photo
+        <input type="file" accept="image/*" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
       </label>
     </div>
   );
@@ -74,14 +74,14 @@ export default function PhotoLogger({ date, meal, mode, isAdmin }: { date: strin
           {picker}
         </>
       )}
-      {state.step === 'thinking' && <p className="thinking" role="status">Nomi is looking at your food… 🔍</p>}
+      {state.step === 'thinking' && <p className="thinking" role="status">Nomi is looking at your food…</p>}
       {state.step === 'review' && <ReviewList guesses={state.items} date={date} meal={meal} source="photo" />}
       {state.step === 'error' && (
         <>
           <p className="error" role="alert">{state.message}</p>
           {state.setupLink && <Link href="/admin/ai">Open AI setup</Link>}
           {picker}
-          <Link href={manual} className="add-link">✏️ Enter it by hand</Link>
+          <Link href={manual} className="add-link">Enter it by hand</Link>
         </>
       )}
     </div>

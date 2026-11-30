@@ -8,12 +8,12 @@ export default async function PhotoPage({ searchParams }: { searchParams: Promis
   const { date, meal, sp } = await pageDate(searchParams);
   const mode = sp.mode === 'label' ? 'label' : 'meal';
   return (
-    <>
-      <h1>{mode === 'label' ? '🏷️ Photo of the label' : '📸 Snap your meal'}</h1>
-      <section className="card">
+    <div className="narrow">
+      <div className="screen-head"><h1>{mode === 'label' ? 'Photo of the label' : 'Snap your meal'}</h1></div>
+      <section className="panel">
         <PhotoLogger date={date} meal={meal} mode={mode} isAdmin={me.role === 'admin'} />
       </section>
-      <Link href={`/?date=${date}`} className="add-link">‹ Back to the day</Link>
-    </>
+      <Link href={`/?date=${date}`} className="back">Back to the day</Link>
+    </div>
   );
 }

@@ -28,7 +28,7 @@ export default function ThemePicker({ current }: { current: Theme }) {
           </label>
         ))}
       </fieldset>
-      <noscript><button className="btn btn-primary">Save theme</button></noscript>
+      <noscript><button type="submit" className="btn btn-primary">Save theme</button></noscript>
       {state.error && <p className="error" role="alert">{state.error}</p>}
       <p className="sr-only" role="status">{state.ok}</p>
     </form>

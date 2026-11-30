@@ -23,7 +23,7 @@ export default function LoginForm() {
         <input name="password" type="password" autoComplete="current-password" required />
       </label>
       {state.error && <p className="error" role="alert">{state.error}</p>}
-      <button className="btn btn-primary" disabled={pending}>
+      <button type="submit" className="btn btn-primary" disabled={pending} aria-busy={pending || undefined}>
         {pending ? 'Logging in…' : 'Log in'}
       </button>
     </form>

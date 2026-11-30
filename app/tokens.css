@@ -1,0 +1,31 @@
+/* Tokens. The shared scale, then the roles derived from the five palettes, which live in globals.css. */
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem; --text-figure: 2.488rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1440px; --app-width: 72rem; --narrow-width: 36rem; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --font-display: var(--font-nunito), ui-rounded, system-ui, sans-serif; --font-body: var(--font-nunito), ui-rounded, system-ui, sans-serif; --font-outlier: var(--font-body);
+  --display-weight: 800; --tracking-display: -0.01em;
+  --radius: 22px; --radius-card: var(--radius); --radius-input: 14px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: var(--shadow);
+  /* Nomi's line work and eye shine are the same in every theme. */
+  --mascot-ink: #3d3340; --mascot-shine: #ffffff; --mascot-shadow: rgba(0, 0, 0, 0.06);
+  --shadow-lift: 0 6px 18px rgba(80, 60, 90, 0.2);
+}
+/* Roles derived from each palette. Declared on every [data-theme] so a preview resolves them in its own colours. */
+:root, [data-theme] {
+  --well: color-mix(in oklab, var(--soft) 55%, var(--bg));
+  --rule: color-mix(in oklab, var(--text) 14%, var(--bg));
+  --edge: color-mix(in oklab, var(--muted) 80%, var(--field));
+  --focus: color-mix(in oklab, var(--primary) 50%, var(--text));
+  --danger-ink: color-mix(in oklab, var(--danger) 75%, var(--text));
+  --ok-ink: color-mix(in oklab, var(--ok) 70%, var(--text));
+  --muted-ink: color-mix(in oklab, var(--muted) 85%, var(--text));
+  --color-paper: var(--bg); --color-paper-2: var(--well); --color-paper-3: var(--soft);
+  --color-ink: var(--text); --color-ink-2: var(--text); --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--primary); --color-accent-ink: var(--primary-text); --color-focus: var(--focus);
+  --color-error: var(--danger-ink); --color-success: var(--ok-ink);
+}

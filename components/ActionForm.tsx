@@ -16,12 +16,15 @@ export default function ActionForm({
   className = 'stack',
   submit,
   confirm,
+  quiet = false,
 }: {
   action: Action;
   children?: React.ReactNode;
   className?: string;
   submit: string;
   confirm?: string;
+  /** A secondary button, for screens whose one filled button is elsewhere. */
+  quiet?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(async (prev: State, fd: FormData): Promise<State> => {
     const res = await action(prev, fd);
@@ -41,7 +44,7 @@ export default function ActionForm({
       }}
     >
       {children}
-      <button className="btn btn-primary" disabled={pending}>
+      <button type="submit" className={quiet ? 'btn btn-quiet' : 'btn btn-primary'} disabled={pending} aria-busy={pending || undefined}>
         {pending ? 'Saving…' : submit}
       </button>
       {state.error && <p className="error" role="alert">{state.error}</p>}

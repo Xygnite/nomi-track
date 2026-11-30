@@ -18,51 +18,56 @@ export default async function WeightPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <h1>⚖️ Weight</h1>
-      <section className="card">
-        <ActionForm action={saveWeightAction} className="row" submit={todays ? 'Update' : 'Save'}>
-          <input type="hidden" name="date" value={today} />
-          <label className="field grow">
-            Today&apos;s weight (kg)
-            <input name="kg" type="number" inputMode="decimal" step="0.1" min={20} max={400} defaultValue={todays?.kg} required />
-          </label>
-        </ActionForm>
-      </section>
-      <section className="card row between wrap">
-        {myBmi !== null ? (
-          <>
-            <span>
-              <strong>BMI {myBmi}</strong> <span className="muted">· {bmiCategory(myBmi)}</span>
-            </span>
-            <span className="muted small">{kg} kg · {height} cm</span>
-          </>
-        ) : (
-          <span className="muted">
-            {height ? 'Log a weight to see your BMI.' : <>Add your <Link href="/settings">height in Settings</Link> to see your BMI.</>}
-          </span>
-        )}
-      </section>
-      <section className="card">
-        <nav className="pills" aria-label="Chart range">
-          <Link href="/weight" aria-current={days === 30 ? 'page' : undefined}>30 days</Link>
-          <Link href="/weight?range=90" aria-current={days === 90 ? 'page' : undefined}>90 days</Link>
-        </nav>
-        <WeightChart points={points} />
-      </section>
-      {points.length > 0 && (
-        <section className="card">
-          {[...points].reverse().map((p) => (
-            <form key={p.date} action={deleteWeightAction} className="entry row between">
-              <input type="hidden" name="date" value={p.date} />
-              <span>{p.date}</span>
-              <span className="row">
-                <strong>{p.kg} kg</strong>
-                <button className="btn btn-small" aria-label={`Delete weight for ${p.date}`}>✕</button>
-              </span>
-            </form>
-          ))}
+      <div className="screen-head"><h1>Weight</h1></div>
+      <div className="split">
+        <div className="col pinned">
+          <section className="panel" aria-label="Today's weight">
+            <ActionForm action={saveWeightAction} className="row bottom" submit={todays ? 'Update' : 'Save'}>
+              <input type="hidden" name="date" value={today} />
+              <label className="field grow">
+                Today&apos;s weight (kg)
+                <input name="kg" type="number" inputMode="decimal" step="0.1" min={20} max={400} defaultValue={todays?.kg} required />
+              </label>
+            </ActionForm>
+          </section>
+          <section className="panel" aria-label="BMI">
+            {myBmi !== null ? (
+              <div className="stack">
+                <div className="stat">
+                  <span className="stat-figure">{myBmi}</span>
+                  <span className="stat-label">BMI, {bmiCategory(myBmi)}</span>
+                </div>
+                <span className="muted small num">{kg} kg at {height} cm</span>
+              </div>
+            ) : (
+              <p className="muted">
+                {height ? 'Log a weight to see your BMI.' : <>Add your <Link href="/settings">height in Settings</Link> to see your BMI.</>}
+              </p>
+            )}
+          </section>
+        </div>
+        <section className="panel" aria-label="Weight over time">
+          <nav aria-label="Chart range" className="pills">
+            <Link href="/weight" aria-current={days === 30 ? 'page' : undefined}>30 days</Link>
+            <Link href="/weight?range=90" aria-current={days === 90 ? 'page' : undefined}>90 days</Link>
+          </nav>
+          <WeightChart points={points} />
+          {points.length > 0 && (
+            <div className="weight-log">
+              {[...points].reverse().map((p) => (
+                <form key={p.date} action={deleteWeightAction} className="entry">
+                  <input type="hidden" name="date" value={p.date} />
+                  <span className="num">{p.date}</span>
+                  <span className="row">
+                    <strong className="num">{p.kg} kg</strong>
+                    <button type="submit" className="btn btn-small btn-icon btn-quiet" aria-label={`Delete weight for ${p.date}`}>✕</button>
+                  </span>
+                </form>
+              ))}
+            </div>
+          )}
         </section>
-      )}
+      </div>
     </>
   );
 }

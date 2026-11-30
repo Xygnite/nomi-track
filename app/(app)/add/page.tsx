@@ -5,14 +5,14 @@ export default async function AddMenuPage({ searchParams }: { searchParams: Prom
   const { date, meal } = await pageDate(searchParams);
   const q = `?date=${date}&meal=${meal}`;
   return (
-    <>
-      <h1>Add food</h1>
-      <div className="stack">
-        <Link className="card big-choice" href={`/add/photo${q}`}>📸 <span>Snap a photo<small>The AI guesses, you check it</small></span></Link>
-        <Link className="card big-choice" href={`/add/barcode${q}`}>🏷️ <span>Scan a barcode<small>Exact label numbers</small></span></Link>
-        <Link className="card big-choice" href={`/add/manual${q}`}>✏️ <span>Type it in<small>Name and calories</small></span></Link>
+    <div className="narrow">
+      <div className="screen-head"><h1>Add food</h1></div>
+      <div className="choices">
+        <Link className="choice" href={`/add/photo${q}`}>Snap a photo<small>The AI guesses, you check it</small></Link>
+        <Link className="choice" href={`/add/barcode${q}`}>Scan a barcode<small>Exact label numbers</small></Link>
+        <Link className="choice" href={`/add/manual${q}`}>Type it in<small>Name and calories</small></Link>
       </div>
-      <Link href={`/?date=${date}`} className="add-link">‹ Back to the day</Link>
-    </>
+      <Link href={`/?date=${date}`} className="back">Back to the day</Link>
+    </div>
   );
 }
