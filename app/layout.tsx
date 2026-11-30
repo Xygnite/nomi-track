@@ -9,6 +9,7 @@ const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "Nomi Track",
   description: "A cute calorie, macro, water and weight tracker",
+  appleWebApp: { capable: true, title: "Nomi Track" },
 };
 
 const userTheme = async () => (await currentUser())?.theme ?? DEFAULT_THEME;
