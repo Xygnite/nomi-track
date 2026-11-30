@@ -1,16 +1,19 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState } from 'react';
 import { loginAction } from './actions';
 
 export default function LoginForm() {
   const [state, action, pending] = useActionState(loginAction, {});
-  const [tz, setTz] = useState('');
-  useEffect(() => setTz(Intl.DateTimeFormat().resolvedOptions().timeZone), []);
 
   return (
-    <form action={action} className="stack">
-      <input type="hidden" name="tz" value={tz} />
+    <form
+      action={(fd) => {
+        fd.set('tz', Intl.DateTimeFormat().resolvedOptions().timeZone);
+        return action(fd);
+      }}
+      className="stack"
+    >
       <label className="field">
         Username
         <input name="username" key={state.username} defaultValue={state.username} autoComplete="username" autoCapitalize="none" required />

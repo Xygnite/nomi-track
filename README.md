@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nutri Track 🍑
 
-## Getting Started
+A cute calorie, macro, water and weight tracker. Log food by hand, from a meal photo (AI) or a barcode (Open Food Facts). Next.js on Vercel, Neon Postgres, its own login and an admin area.
 
-First, run the development server:
+## Run it locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+With no `DATABASE_URL`, `npm run dev` uses a local database in `.pglite/` (delete the folder to start over). Put `ADMIN_USERNAME`, `ADMIN_PASSWORD` and `ENCRYPTION_KEY` in `.env.development.local` (see `.env.example`); the first admin is created on the first login attempt.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm test        # unit tests (in-memory Postgres)
+npm run build   # production build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy to Vercel
 
-## Learn More
+1. `npx vercel login`, then `npx vercel link` and create the project.
+2. In the Vercel dashboard: **Storage → Create → Neon** and connect it to the project. This adds `DATABASE_URL`.
+3. Add the secrets (they never appear on screen). Use the **same** `ENCRYPTION_KEY` in every environment that shares the database, or the saved AI key can't be read there. In PowerShell:
 
-To learn more about Next.js, take a look at the following resources:
+   ```powershell
+   $k = node -e "process.stdout.write(require('crypto').randomBytes(32).toString('base64'))"
+   $k | npx vercel env add ENCRYPTION_KEY production
+   $k | npx vercel env add ENCRYPTION_KEY development
+   Remove-Variable k
+   npx vercel env add ADMIN_USERNAME production
+   npx vercel env add ADMIN_PASSWORD production
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   `ADMIN_PASSWORD` must be at least 8 characters.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. `npx vercel env pull .env.local`, then `npm run db:migrate` to create the tables (safe to re-run).
+5. `npx vercel deploy --prod`.
+6. Log in as the admin, open **Admin → AI setup**, paste your Gemini key from [Google AI Studio](https://aistudio.google.com/apikey), **Save**, then **Test connection**.
 
-## Deploy on Vercel
+Keep `ENCRYPTION_KEY` safe: if it changes, the saved AI key can't be read and must be pasted again.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Environment variables
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Name | What |
+|------|------|
+| `DATABASE_URL` | Neon connection string (added by the Neon integration) |
+| `ENCRYPTION_KEY` | 32 random bytes, base64. Encrypts the AI key at rest |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | First admin account, used only while there are no users |
+
+## Where things live
+
+- `lib/`: logic and SQL, every query scoped to the logged-in user
+- `app/(app)/`: logged-in pages (Today, add food, weight, settings, admin)
+- `app/api/`: photo analysis and barcode lookup
+- `db/schema.sql`: tables; `scripts/migrate.mjs` applies them
+- Style: palettes in `app/globals.css`, chosen by `data-theme` in `app/layout.tsx`

@@ -44,7 +44,7 @@ test('missing or wrong-size ENCRYPTION_KEY throws', () => {
 });
 
 test('settings show only the last 4 characters and keep the key on blank save', async () => {
-  expect(await getAiSettingsPublic()).toEqual({ preset: 'gemini', model: 'gemini-flash-latest', keyLast4: null });
+  expect(await getAiSettingsPublic()).toEqual({ preset: 'gemini', model: 'gemini-flash-latest', keyLast4: null, keyUnreadable: false });
   expect(await getAiConfig()).toBeNull();
   await saveAiSettings({ preset: 'gemini', model: 'gemini-flash-latest', apiKey: KEY });
   const pub = await getAiSettingsPublic();

@@ -7,7 +7,7 @@ import { setSessionCookie, setTimeZone } from '@/lib/session';
 const MESSAGES = {
   invalid: 'Wrong username or password',
   locked: 'Too many tries. Try again in 15 minutes.',
-  setup: 'Set ADMIN_USERNAME and ADMIN_PASSWORD in Vercel to create the first admin.',
+  setup: 'Set ADMIN_USERNAME and ADMIN_PASSWORD (at least 8 characters) in Vercel to create the first admin.',
 } as const;
 
 export async function loginAction(

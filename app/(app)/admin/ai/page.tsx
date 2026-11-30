@@ -1,8 +1,10 @@
 import ActionForm from '@/components/ActionForm';
 import { getAiSettingsPublic } from '@/lib/ai-settings';
+import { requireAdmin } from '@/lib/session';
 import { saveAiAction, testAiAction } from './actions';
 
 export default async function AiSetupPage() {
+  await requireAdmin(); // layouts don't guard RSC requests on their own
   const s = await getAiSettingsPublic();
   return (
     <>
@@ -28,7 +30,11 @@ export default async function AiSetupPage() {
           <label className="field">
             API key
             <input name="apiKey" type="password" autoComplete="off" placeholder={s.keyLast4 ? 'Leave blank to keep the saved key' : 'Paste your key'} />
-            <span className="muted small">{s.keyLast4 ? `Saved key ends in …${s.keyLast4}` : 'No key saved'}</span>
+            <span className={s.keyUnreadable ? 'error small' : 'muted small'}>
+              {s.keyUnreadable
+                ? "The saved key can't be read (ENCRYPTION_KEY changed). Paste it again."
+                : s.keyLast4 ? `Saved key ends in …${s.keyLast4}` : 'No key saved'}
+            </span>
           </label>
         </ActionForm>
       </section>

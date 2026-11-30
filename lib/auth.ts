@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { query } from './db';
-import { hashPassword, verifyPassword } from './password';
+import { hashPassword, passwordProblem, verifyPassword } from './password';
 
 export type User = { id: number; username: string; role: 'admin' | 'user'; enabled: boolean };
 
@@ -15,7 +15,7 @@ export async function ensureAdmin(
 ): Promise<'exists' | 'created' | 'missing-env'> {
   const [{ n }] = await query<{ n: number }>('select count(*)::int as n from users');
   if (n > 0) return 'exists';
-  if (!env.ADMIN_USERNAME?.trim() || !env.ADMIN_PASSWORD) return 'missing-env';
+  if (!env.ADMIN_USERNAME?.trim() || !env.ADMIN_PASSWORD || passwordProblem(env.ADMIN_PASSWORD)) return 'missing-env';
   await query(
     "insert into users (username, password_hash, role) values ($1, $2, 'admin') on conflict (username) do nothing",
     [normalizeUsername(env.ADMIN_USERNAME), await hashPassword(env.ADMIN_PASSWORD)],

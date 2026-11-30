@@ -29,14 +29,30 @@ export async function saveAiSettings(s: { preset: Preset; model: string; apiKey?
   );
 }
 
-export async function getAiSettingsPublic(): Promise<{ preset: Preset; model: string; keyLast4: string | null }> {
+/** The saved key, or null when there is none or it can't be decrypted (ENCRYPTION_KEY changed or missing). */
+function readKey(blob: string | null): string | null {
+  if (!blob) return null;
+  try {
+    return decryptSecret(blob);
+  } catch {
+    return null;
+  }
+}
+
+export async function getAiSettingsPublic(): Promise<{
+  preset: Preset;
+  model: string;
+  keyLast4: string | null;
+  keyUnreadable: boolean;
+}> {
   const r = await row();
-  if (!r) return { preset: 'gemini', model: DEFAULT_MODEL, keyLast4: null };
-  return { preset: r.preset, model: r.model, keyLast4: r.api_key_enc ? decryptSecret(r.api_key_enc).slice(-4) : null };
+  if (!r) return { preset: 'gemini', model: DEFAULT_MODEL, keyLast4: null, keyUnreadable: false };
+  const key = readKey(r.api_key_enc);
+  return { preset: r.preset, model: r.model, keyLast4: key?.slice(-4) ?? null, keyUnreadable: !!r.api_key_enc && !key };
 }
 
 export async function getAiConfig(): Promise<{ baseUrl: string; model: string; apiKey: string } | null> {
   const r = await row();
-  if (!r?.api_key_enc) return null;
-  return { baseUrl: PRESETS[r.preset], model: r.model, apiKey: decryptSecret(r.api_key_enc) };
+  const apiKey = readKey(r?.api_key_enc ?? null);
+  return r && apiKey ? { baseUrl: PRESETS[r.preset], model: r.model, apiKey } : null;
 }
