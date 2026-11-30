@@ -1,0 +1,67 @@
+create table if not exists users (
+  id serial primary key,
+  username text unique not null,
+  password_hash text not null,
+  role text not null check (role in ('admin', 'user')),
+  enabled boolean not null default true,
+  failed_logins int not null default 0,
+  locked_until timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists sessions (
+  token_hash text primary key,
+  user_id int not null references users on delete cascade,
+  expires_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists ai_settings (
+  id int primary key check (id = 1),
+  preset text not null,
+  model text not null,
+  api_key_enc text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists goals (
+  user_id int primary key references users on delete cascade,
+  calories int not null,
+  protein int not null,
+  carbs int not null,
+  fat int not null,
+  water int not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists food_entries (
+  id serial primary key,
+  user_id int not null references users on delete cascade,
+  date date not null,
+  meal text not null check (meal in ('breakfast', 'lunch', 'dinner', 'snack')),
+  name text not null,
+  calories int not null,
+  protein real not null default 0,
+  carbs real not null default 0,
+  fat real not null default 0,
+  source text not null check (source in ('manual', 'photo', 'barcode')),
+  created_at timestamptz not null default now()
+);
+create index if not exists food_entries_user_date on food_entries (user_id, date);
+
+create table if not exists water_entries (
+  id serial primary key,
+  user_id int not null references users on delete cascade,
+  date date not null,
+  ml int not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists water_entries_user_date on water_entries (user_id, date);
+
+create table if not exists weight_entries (
+  user_id int not null references users on delete cascade,
+  date date not null,
+  kg real not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, date)
+);
