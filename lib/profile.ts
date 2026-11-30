@@ -22,11 +22,10 @@ export async function getProfileDraft(userId: number): Promise<ProfileDraft> {
   };
 }
 
-/** Saves the first-login answers, height and today's weight, sets goals from them and marks the account set up. */
-export async function completeSetup(userId: number, p: GoalProfile, today: string): Promise<Goals> {
+/** Saves the first-login answers, height and today's weight, sets goals (the formula's unless given) and marks the account set up. */
+export async function completeSetup(userId: number, p: GoalProfile, today: string, goals: Goals = calculateGoals(p)): Promise<Goals> {
   await setHeight(userId, p.heightCm);
   await setWeight(userId, today, p.kg);
-  const goals = calculateGoals(p);
   await saveGoals(userId, goals);
   await query('update users set birth_year = $2, sex = $3, activity = $4, aim = $5, set_up = true where id = $1', [
     userId, new Date().getFullYear() - p.age, p.sex, p.activity, p.aim,

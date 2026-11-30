@@ -50,3 +50,20 @@ export function calculateGoals(p: GoalProfile): Goals {
   const water = Math.min(4000, Math.round((p.kg * 35) / 50) * 50);
   return { calories, protein, carbs, fat, water };
 }
+
+/** Asks the server's AI for goals (browser side). Returns the goals and a reason, or a message to show. */
+export async function askAiForGoals(p: GoalProfile): Promise<{ goals: Goals; reason: string } | { error: string }> {
+  try {
+    const res = await fetch('/api/suggest-goals', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(p),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (res.status === 409) return { error: "AI isn't set up yet. Ask an admin to add a key." };
+    if (!res.ok) return { error: json.error ?? 'Something went wrong. Try again.' };
+    return { goals: json.goals, reason: json.reason ?? '' };
+  } catch {
+    return { error: 'No connection. Try again.' };
+  }
+}

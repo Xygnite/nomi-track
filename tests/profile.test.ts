@@ -53,3 +53,9 @@ test('skipping setup marks the account set up and saves nothing else', async () 
   const [u] = await query<{ set_up: boolean; height_cm: number | null }>('select set_up, height_cm from users where id = $1', [a]);
   expect(u).toEqual({ set_up: true, height_cm: null });
 });
+
+test('setup saves the goals it is given, such as the AI suggestion, instead of the formula', async () => {
+  const fromAi = { calories: 1700, protein: 90, carbs: 200, fat: 60, water: 2200 };
+  await completeSetup(a, amy, '2026-11-30', fromAi);
+  expect(await getGoals(a)).toEqual(fromAi);
+});

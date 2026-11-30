@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { Goals } from '@/lib/goals';
-import { parseGoalProfile, type ProfileDraft } from '@/lib/goal-profile';
+import { askAiForGoals, parseGoalProfile, type ProfileDraft } from '@/lib/goal-profile';
 import ProfileFields from './ProfileFields';
 
 const FIELDS: [keyof Goals, string, number][] = [
@@ -30,22 +30,13 @@ export default function GoalFields({ goals, profile: initial }: { goals: Goals; 
       return;
     }
     setAsk({ step: 'thinking' });
-    try {
-      const res = await fetch('/api/suggest-goals', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(p),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setAsk({ step: 'error', message: res.status === 409 ? "AI isn't set up yet. Ask an admin to add a key." : json.error ?? 'Something went wrong. Try again.' });
-        return;
-      }
-      setValues(Object.fromEntries(FIELDS.map(([k]) => [k, String(json.goals[k])])) as Record<keyof Goals, string>);
-      setAsk({ step: 'done', reason: json.reason });
-    } catch {
-      setAsk({ step: 'error', message: 'No connection. Try again.' });
+    const res = await askAiForGoals(p);
+    if ('error' in res) {
+      setAsk({ step: 'error', message: res.error });
+      return;
     }
+    setValues(Object.fromEntries(FIELDS.map(([k]) => [k, String(res.goals[k])])) as Record<keyof Goals, string>);
+    setAsk({ step: 'done', reason: res.reason });
   }
 
   const thinking = ask.step === 'thinking';
