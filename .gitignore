@@ -43,3 +43,7 @@ next-env.d.ts
 # secrets and scratch
 gemini_key.txt
 .superpowers
+
+# local dev database
+.pglite
+!.env.example

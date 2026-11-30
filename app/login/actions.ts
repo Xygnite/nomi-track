@@ -10,9 +10,13 @@ const MESSAGES = {
   setup: 'Set ADMIN_USERNAME and ADMIN_PASSWORD in Vercel to create the first admin.',
 } as const;
 
-export async function loginAction(_prev: { error?: string }, fd: FormData): Promise<{ error?: string }> {
-  const res = await login(String(fd.get('username') ?? ''), String(fd.get('password') ?? ''));
-  if (!res.ok) return { error: MESSAGES[res.error] };
+export async function loginAction(
+  _prev: { error?: string; username?: string },
+  fd: FormData,
+): Promise<{ error?: string; username?: string }> {
+  const username = String(fd.get('username') ?? '');
+  const res = await login(username, String(fd.get('password') ?? ''));
+  if (!res.ok) return { error: MESSAGES[res.error], username };
   await setSessionCookie(res.token);
   const tz = String(fd.get('tz') ?? '');
   if (tz) await setTimeZone(tz);

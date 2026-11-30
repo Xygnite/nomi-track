@@ -6,7 +6,7 @@ export default function WeightChart({ points }: { points: { date: string; kg: nu
   const span = max - min || 1;
   const t0 = Date.parse(points[0].date), t1 = Date.parse(points[points.length - 1].date);
   const x = (d: string) => (t1 === t0 ? W / 2 : PAD + ((Date.parse(d) - t0) / (t1 - t0)) * (W - 2 * PAD));
-  const y = (kg: number) => PAD + (1 - (kg - min) / span) * (H - 2 * PAD);
+  const y = (kg: number) => (max === min ? H / 2 : PAD + (1 - (kg - min) / span) * (H - 2 * PAD));
   const path = points.map((p, i) => `${i ? 'L' : 'M'}${x(p.date).toFixed(1)},${y(p.kg).toFixed(1)}`).join(' ');
   const first = points[0].kg, last = points[points.length - 1].kg;
   return (

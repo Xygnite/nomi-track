@@ -13,7 +13,7 @@ export default function LoginForm() {
       <input type="hidden" name="tz" value={tz} />
       <label className="field">
         Username
-        <input name="username" autoComplete="username" autoCapitalize="none" required />
+        <input name="username" key={state.username} defaultValue={state.username} autoComplete="username" autoCapitalize="none" required />
       </label>
       <label className="field">
         Password
