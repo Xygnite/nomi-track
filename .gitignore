@@ -46,4 +46,7 @@ gemini_key.txt
 
 # local dev database
 .pglite
+
+.vercel
+.env*
 !.env.example
