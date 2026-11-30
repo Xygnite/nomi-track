@@ -9,8 +9,8 @@ export function mascotMood(eaten: number, goal: number): Mood {
 }
 
 export const MOOD_MESSAGES: Record<Mood, string> = {
-  sleepy: 'Good morning! What did you eat? 🌱',
-  happy: 'Nice going! Keep it up 🌱',
-  proud: 'Right on target! So proud ✨',
-  worried: 'A bit over today. Tomorrow is fresh 💧',
+  sleepy: 'Good morning! What did you eat?',
+  happy: 'Nice going! Keep it up',
+  proud: 'Right on target! So proud',
+  worried: 'A bit over today. Tomorrow is fresh',
 };

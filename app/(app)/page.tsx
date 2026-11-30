@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import Mascot from '@/components/Mascot';
-import CalorieRing from '@/components/CalorieRing';
 import MacroBar from '@/components/MacroBar';
 import WaterTracker from '@/components/WaterTracker';
 import { waterTotal } from '@/lib/water';
@@ -41,6 +40,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const burned = workouts.reduce((s, w) => s + w.calories, 0);
   const budget = goals.calories + burned; // calories burned are earned back
   const mood = mascotMood(t.calories, budget);
+  const left = budget - t.calories;
 
   return (
     <>
@@ -53,19 +53,19 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
       <div className="split">
         <div className="col pinned">
-          <section className="panel" aria-label="Calories and macros">
-            <div className="nomi">
-              <Mascot mood={mood} size={104} />
-              <p className="bubble">{MOOD_MESSAGES[mood]}</p>
-            </div>
-            <div className="day-figures">
-              <CalorieRing eaten={t.calories} goal={budget} />
-              <div className="macros">
-                <MacroBar label="Protein" value={t.protein} goal={goals.protein} color="var(--protein)" />
-                <MacroBar label="Carbs" value={t.carbs} goal={goals.carbs} color="var(--carbs)" />
-                <MacroBar label="Fat" value={t.fat} goal={goals.fat} color="var(--fat)" />
-              </div>
-            </div>
+          <section className="stage" aria-label="Calories">
+            <p className="bubble">{MOOD_MESSAGES[mood]}</p>
+            <Mascot mood={mood} size={192} fill={budget > 0 ? t.calories / budget : 0} />
+            <p className="stage-figure">
+              <strong>{Math.abs(left).toLocaleString('en-US')}</strong>
+              <span>kcal {left >= 0 ? 'left' : 'over'}, {t.calories.toLocaleString('en-US')} of {budget.toLocaleString('en-US')} eaten</span>
+            </p>
+          </section>
+
+          <section className="panel" aria-label="Macros">
+            <MacroBar label="Protein" value={t.protein} goal={goals.protein} color="var(--protein)" />
+            <MacroBar label="Carbs" value={t.carbs} goal={goals.carbs} color="var(--carbs)" />
+            <MacroBar label="Fat" value={t.fat} goal={goals.fat} color="var(--fat)" />
             {burned > 0 && <p className="muted small burned">Goal {goals.calories} + {burned} burned</p>}
           </section>
 
