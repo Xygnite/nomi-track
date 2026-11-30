@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { logout } from '@/lib/auth';
 import { clearSessionCookie, requireUser, sessionToken } from '@/lib/session';
 import { changeOwnPassword, UserError } from '@/lib/users';
+import { parseGoals, saveGoals } from '@/lib/goals';
 import type { FormState } from '@/components/ActionForm';
 
 export async function changePasswordAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -16,6 +17,14 @@ export async function changePasswordAction(_: FormState, fd: FormData): Promise<
     if (e instanceof UserError) return { error: e.message };
     throw e;
   }
+}
+
+export async function saveGoalsAction(_: FormState, fd: FormData): Promise<FormState> {
+  const me = await requireUser();
+  const goals = parseGoals(Object.fromEntries(fd));
+  if (typeof goals === 'string') return { error: goals };
+  await saveGoals(me.id, goals);
+  return { ok: 'Goals saved' };
 }
 
 export async function logoutAction(): Promise<void> {

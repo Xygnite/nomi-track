@@ -1,12 +1,35 @@
 import ActionForm from '@/components/ActionForm';
 import { requireUser } from '@/lib/session';
-import { changePasswordAction, logoutAction } from './actions';
+import { getGoals, type Goals } from '@/lib/goals';
+import { changePasswordAction, logoutAction, saveGoalsAction } from './actions';
+
+const GOAL_FIELDS: [keyof Goals, string, number][] = [
+  ['calories', 'Calories (kcal)', 10000],
+  ['protein', 'Protein (g)', 1000],
+  ['carbs', 'Carbs (g)', 1000],
+  ['fat', 'Fat (g)', 1000],
+  ['water', 'Water (ml)', 10000],
+];
 
 export default async function SettingsPage() {
   const me = await requireUser();
+  const goals = await getGoals(me.id);
   return (
     <>
       <h1>Settings</h1>
+      <section className="card">
+        <h2>Daily goals</h2>
+        <ActionForm action={saveGoalsAction} submit="Save goals">
+          <div className="grid2">
+            {GOAL_FIELDS.map(([name, label, max]) => (
+              <label key={name} className="field">
+                {label}
+                <input name={name} type="number" inputMode="numeric" min={0} max={max} defaultValue={goals[name]} required />
+              </label>
+            ))}
+          </div>
+        </ActionForm>
+      </section>
       <section className="card">
         <h2>Change password</h2>
         <ActionForm action={changePasswordAction} submit="Change password">

@@ -41,9 +41,9 @@ create table if not exists food_entries (
   meal text not null check (meal in ('breakfast', 'lunch', 'dinner', 'snack')),
   name text not null,
   calories int not null,
-  protein real not null default 0,
-  carbs real not null default 0,
-  fat real not null default 0,
+  protein double precision not null default 0,
+  carbs double precision not null default 0,
+  fat double precision not null default 0,
   source text not null check (source in ('manual', 'photo', 'barcode')),
   created_at timestamptz not null default now()
 );
@@ -61,7 +61,7 @@ create index if not exists water_entries_user_date on water_entries (user_id, da
 create table if not exists weight_entries (
   user_id int not null references users on delete cascade,
   date date not null,
-  kg real not null,
+  kg double precision not null,
   created_at timestamptz not null default now(),
   primary key (user_id, date)
 );
