@@ -5,7 +5,7 @@ import path from 'node:path';
 import { freshDb } from './helpers/db';
 import { query } from '@/lib/db';
 import { ensureAdmin } from '@/lib/auth';
-import { saveAiSettings, getAiSettingsPublic, getAiConfig } from '@/lib/ai-settings';
+import { addProvider, listProviders, getAiConfigs } from '@/lib/ai-settings';
 import { analyzeFoodImage } from '@/lib/ai';
 
 let savedKey: string | undefined;
@@ -33,14 +33,14 @@ test('every admin page checks for an admin itself, not only via the layout', () 
 });
 
 test('a saved key that can no longer be decrypted does not crash settings or photo logging', async () => {
-  await saveAiSettings({ preset: 'gemini', model: 'gemini-flash-latest', apiKey: 'AIza-old-key-9999' });
+  await addProvider({ preset: 'gemini', model: 'gemini-flash-latest', apiKey: 'AIza-old-key-9999' });
   process.env.ENCRYPTION_KEY = randomBytes(32).toString('base64'); // key rotated / different environment
-  expect(await getAiSettingsPublic()).toEqual({ preset: 'gemini', model: 'gemini-flash-latest', keyLast4: null, keyUnreadable: true });
-  expect(await getAiConfig()).toBeNull();
+  expect(await listProviders()).toMatchObject([{ preset: 'gemini', keyLast4: null, keyUnreadable: true }]);
+  expect(await getAiConfigs()).toEqual([]);
   const neverCalled = (async () => { throw new Error('should not call out'); }) as unknown as typeof fetch;
   await expect(analyzeFoodImage('data:image/jpeg;base64,AAAA', 'meal', neverCalled)).rejects.toMatchObject({ code: 'not-configured' });
-  await saveAiSettings({ preset: 'gemini', model: 'gemini-flash-latest', apiKey: 'AIza-new-key-1234' });
-  expect(await getAiSettingsPublic()).toMatchObject({ keyLast4: '1234', keyUnreadable: false });
+  await addProvider({ preset: 'gemini', model: 'gemini-flash-latest', apiKey: 'AIza-new-key-1234' });
+  expect((await listProviders())[1]).toMatchObject({ keyLast4: '1234', keyUnreadable: false });
 });
 
 test('ensureAdmin refuses an admin password shorter than 8 characters', async () => {

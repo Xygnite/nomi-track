@@ -135,3 +135,4 @@ form.inline .error, form.row .error { font-size: 0.8rem; }
 .swatches { display: flex; gap: 4px; }
 .swatches i { width: 14px; height: 14px; border-radius: 50%; }
 .theme-name { font-weight: 800; font-size: 0.85rem; }
+.providers { list-style: none; padding: 0; margin: 0; }

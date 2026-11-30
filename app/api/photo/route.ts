@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { currentUser } from '@/lib/session';
 import { AiError, analyzeFoodImage } from '@/lib/ai';
 
+// Several AI services may be tried in turn (25 s each), so allow longer than the default.
+export const maxDuration = 90;
+
 const MAX_CHARS = 4 * 1024 * 1024;
 const STATUS = { 'not-configured': 409, 'rate-limited': 429, failed: 502 } as const;
 

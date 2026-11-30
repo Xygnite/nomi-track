@@ -1,4 +1,4 @@
-import { getAiConfig } from './ai-settings';
+import { getAiConfigs, type AiConfig } from './ai-settings';
 
 export type FoodGuess = { name: string; portion: string; calories: number; protein: number; carbs: number; fat: number };
 
@@ -59,27 +59,43 @@ export function parseFoodGuesses(text: string): FoodGuess[] {
   });
 }
 
-async function chat(content: unknown, fetchFn: typeof fetch, maxTokens?: number): Promise<string> {
-  const cfg = await getAiConfig();
-  if (!cfg) throw new AiError('not-configured', 'AI is not set up yet.');
+/** One request to one service. Throws { status, message } on any failure so the caller can try the next one. */
+async function callOne(cfg: AiConfig, content: unknown, fetchFn: typeof fetch, maxTokens?: number): Promise<string> {
   let res: Response;
   try {
     res = await fetchFn(`${cfg.baseUrl}chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.apiKey}` },
       body: JSON.stringify({ model: cfg.model, messages: [{ role: 'user', content }], max_tokens: maxTokens }),
-      signal: AbortSignal.timeout(45_000),
+      signal: AbortSignal.timeout(25_000),
     });
   } catch (e) {
-    throw new AiError('failed', `Could not reach the AI service (${(e as Error).name}).`);
+    throw { status: 0, message: (e as Error).name === 'TimeoutError' ? 'timed out' : 'no connection' };
   }
-  if (res.status === 429) throw new AiError('rate-limited', 'The AI usage limit was reached.');
   if (!res.ok) {
     const detail = await res.json().then((j) => j?.error?.message ?? j?.[0]?.error?.message, () => undefined);
-    throw new AiError('failed', `The AI service said ${res.status}${detail ? `: ${String(detail).slice(0, 200)}` : ''}`);
+    throw { status: res.status, message: `${res.status}${detail ? ` (${String(detail).slice(0, 120)})` : ''}` };
   }
-  const json = await res.json();
+  const json = await res.json().catch(() => null);
   return String(json?.choices?.[0]?.message?.content ?? '');
+}
+
+/** Tries each service in the admin's order and returns the first answer. Any failure moves on to the next. */
+async function chat(content: unknown, fetchFn: typeof fetch): Promise<string> {
+  const configs = await getAiConfigs();
+  if (configs.length === 0) throw new AiError('not-configured', 'AI is not set up yet.');
+  const failures: { name: string; status: number; message: string }[] = [];
+  for (const cfg of configs) {
+    try {
+      return await callOne(cfg, content, fetchFn);
+    } catch (e) {
+      const f = e as { status: number; message: string };
+      failures.push({ name: cfg.name, status: f.status, message: f.message });
+    }
+  }
+  const summary = failures.map((f) => `${f.name}: ${f.message}`).join('; ');
+  if (failures.every((f) => f.status === 429)) throw new AiError('rate-limited', `Every AI service hit its limit. ${summary}`);
+  throw new AiError('failed', `No AI service answered. ${summary}`);
 }
 
 export async function analyzeFoodImage(
@@ -97,12 +113,14 @@ export async function analyzeFoodImage(
   return parseFoodGuesses(text);
 }
 
-export async function testAi(fetchFn: typeof fetch = fetch): Promise<{ ok: boolean; message: string }> {
+/** Checks a single service (no fallback), for the admin page's Test button. */
+export async function testAi(providerId: number, fetchFn: typeof fetch = fetch): Promise<{ ok: boolean; message: string }> {
+  const cfg = (await getAiConfigs()).find((c) => c.id === providerId);
+  if (!cfg) return { ok: false, message: "That service isn't saved, or its key can't be read." };
   try {
-    await chat('Reply with the single word: ok', fetchFn, 5);
+    await callOne(cfg, 'Reply with the single word: ok', fetchFn, 5);
     return { ok: true, message: 'Connected! The AI replied.' };
   } catch (e) {
-    if (e instanceof AiError) return { ok: false, message: e.code === 'not-configured' ? 'No API key saved yet.' : e.message };
-    throw e;
+    return { ok: false, message: `${cfg.name} said ${(e as { message: string }).message}` };
   }
 }

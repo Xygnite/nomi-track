@@ -68,3 +68,16 @@ create table if not exists weight_entries (
 
 -- added after v1 (safe to re-run, no semicolons in comments: migrate.mjs splits on them)
 alter table users add column if not exists theme text not null default 'peach';
+
+-- AI services tried in order (fallback). Replaces the single ai_settings row, which is copied in once.
+create table if not exists ai_providers (
+  id serial primary key,
+  position int not null,
+  preset text not null,
+  model text not null,
+  api_key_enc text not null,
+  created_at timestamptz not null default now()
+);
+insert into ai_providers (position, preset, model, api_key_enc)
+  select 1, preset, model, api_key_enc from ai_settings
+  where api_key_enc is not null and not exists (select 1 from ai_providers);

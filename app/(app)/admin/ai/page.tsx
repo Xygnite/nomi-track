@@ -1,46 +1,72 @@
 import ActionForm from '@/components/ActionForm';
-import { getAiSettingsPublic } from '@/lib/ai-settings';
+import { listProviders, PRESETS } from '@/lib/ai-settings';
 import { requireAdmin } from '@/lib/session';
-import { saveAiAction, testAiAction } from './actions';
+import ProviderFields from './ProviderFields';
+import { addProviderAction, moveProviderAction, removeProviderAction, testProviderAction } from './actions';
 
 export default async function AiSetupPage() {
   await requireAdmin(); // layouts don't guard RSC requests on their own
-  const s = await getAiSettingsPublic();
+  const providers = await listProviders();
   return (
     <>
-      <section className="card">
+      <section className="card stack">
         <h2>AI for photos</h2>
         <p className="muted">
-          Used to estimate calories from meal photos and to read nutrition labels. Get a free Gemini key at{' '}
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a>.
+          Photos go to the first service. If it fails (busy, over its limit, bad key, no answer), the next one is
+          tried automatically.
         </p>
-        <ActionForm action={saveAiAction} submit="Save">
-          <label className="field">
-            AI service
-            <select name="preset" defaultValue={s.preset}>
-              <option value="gemini">Google Gemini</option>
-              <option value="groq">Groq</option>
-              <option value="openrouter">OpenRouter</option>
-            </select>
-          </label>
-          <label className="field">
-            Model
-            <input name="model" defaultValue={s.model} autoCapitalize="none" spellCheck={false} />
-          </label>
+        {providers.length === 0 && <p className="muted">No AI service yet. Add one below.</p>}
+        <ol className="providers">
+          {providers.map((p, i) => (
+            <li key={p.id} className="user-row">
+              <div className="row between wrap">
+                <span>
+                  <strong>{i + 1}. {PRESETS[p.preset].name}</strong>{' '}
+                  <span className="muted small">{p.model}</span>
+                </span>
+                <span className={p.keyUnreadable ? 'error small' : 'muted small'}>
+                  {p.keyUnreadable ? "Key can't be read (ENCRYPTION_KEY changed). Remove and add again." : `Key …${p.keyLast4}`}
+                </span>
+              </div>
+              <div className="row wrap">
+                <ActionForm action={testProviderAction} className="inline" submit="Test">
+                  <input type="hidden" name="id" value={p.id} />
+                </ActionForm>
+                <form action={moveProviderAction} className="inline">
+                  <input type="hidden" name="id" value={p.id} />
+                  <input type="hidden" name="dir" value="up" />
+                  <button className="btn btn-small" disabled={i === 0} aria-label={`Move ${PRESETS[p.preset].name} up`}>↑</button>
+                </form>
+                <form action={moveProviderAction} className="inline">
+                  <input type="hidden" name="id" value={p.id} />
+                  <input type="hidden" name="dir" value="down" />
+                  <button className="btn btn-small" disabled={i === providers.length - 1} aria-label={`Move ${PRESETS[p.preset].name} down`}>↓</button>
+                </form>
+                <form action={removeProviderAction} className="inline">
+                  <input type="hidden" name="id" value={p.id} />
+                  <button className="btn btn-small" aria-label={`Remove ${PRESETS[p.preset].name}`}>Remove</button>
+                </form>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="card">
+        <h2>Add a service</h2>
+        <p className="muted small">
+          Free keys: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a>,{' '}
+          <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">OpenRouter</a>,{' '}
+          <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">Groq</a>. For OpenRouter and Groq, pick a
+          model that accepts images (on OpenRouter, free ones end in <code>:free</code>).
+        </p>
+        <ActionForm action={addProviderAction} submit="Add">
+          <ProviderFields options={Object.entries(PRESETS).map(([id, p]) => ({ id, name: p.name, defaultModel: p.defaultModel }))} />
           <label className="field">
             API key
-            <input name="apiKey" type="password" autoComplete="off" placeholder={s.keyLast4 ? 'Leave blank to keep the saved key' : 'Paste your key'} />
-            <span className={s.keyUnreadable ? 'error small' : 'muted small'}>
-              {s.keyUnreadable
-                ? "The saved key can't be read (ENCRYPTION_KEY changed). Paste it again."
-                : s.keyLast4 ? `Saved key ends in …${s.keyLast4}` : 'No key saved'}
-            </span>
+            <input name="apiKey" type="password" autoComplete="off" required />
           </label>
         </ActionForm>
-      </section>
-      <section className="card">
-        <h2>Test it</h2>
-        <ActionForm action={testAiAction} submit="Test connection" />
       </section>
     </>
   );

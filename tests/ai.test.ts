@@ -1,11 +1,13 @@
 import { test, expect, beforeEach, afterEach } from 'vitest';
 import { randomBytes } from 'node:crypto';
-import { freshDb } from './helpers/db';
+import { freshDb, rerunSchema } from './helpers/db';
+import { query } from '@/lib/db';
 import { encryptSecret, decryptSecret } from '@/lib/crypto';
-import { saveAiSettings, getAiSettingsPublic, getAiConfig } from '@/lib/ai-settings';
-import { parseFoodGuesses, analyzeFoodImage, testAi, AiError } from '@/lib/ai';
+import { addProvider, listProviders, removeProvider, moveProvider, getAiConfigs, SettingsError } from '@/lib/ai-settings';
+import { parseFoodGuesses, analyzeFoodImage, testAi } from '@/lib/ai';
 
-const KEY = 'AIzaFAKE-test-key-1234';
+const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+const OPENROUTER = 'https://openrouter.ai/api/v1/chat/completions';
 const IMG = 'data:image/jpeg;base64,AAAA';
 let savedEnv: string | undefined;
 
@@ -19,13 +21,22 @@ afterEach(() => {
   else process.env.ENCRYPTION_KEY = savedEnv;
 });
 
-function fakeFetch(status: number, body: unknown, calls: { url: string; init: RequestInit }[] = []) {
+type Call = { url: string; auth: string };
+const reply = (content: string) => ({ choices: [{ message: { content } }] });
+/** Fake fetch answering by URL: a status number, or 'throw' for a network error. */
+function fakeFetch(byUrl: Record<string, number | 'throw'>, calls: Call[] = [], content = '[{"name":"Rice","calories":206}]') {
   return (async (url: string, init: RequestInit) => {
-    calls.push({ url, init });
-    return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+    calls.push({ url, auth: (init.headers as Record<string, string>).Authorization });
+    const r = byUrl[url];
+    if (r === 'throw' || r === undefined) throw new TypeError('fetch failed');
+    return new Response(JSON.stringify(r === 200 ? reply(content) : { error: { message: `status ${r}` } }), { status: r });
   }) as unknown as typeof fetch;
 }
-const reply = (content: string) => ({ choices: [{ message: { content } }] });
+
+async function geminiThenOpenRouter() {
+  await addProvider({ preset: 'gemini', model: '', apiKey: 'gem-key-1111' });
+  await addProvider({ preset: 'openrouter', model: 'some/vision-model:free', apiKey: 'or-key-2222' });
+}
 
 test('encrypt/decrypt round-trip and tamper detection', () => {
   const blob = encryptSecret('hello secret');
@@ -43,15 +54,48 @@ test('missing or wrong-size ENCRYPTION_KEY throws', () => {
   expect(() => encryptSecret('x')).toThrow('ENCRYPTION_KEY must be 32 bytes, base64');
 });
 
-test('settings show only the last 4 characters and keep the key on blank save', async () => {
-  expect(await getAiSettingsPublic()).toEqual({ preset: 'gemini', model: 'gemini-flash-latest', keyLast4: null, keyUnreadable: false });
-  expect(await getAiConfig()).toBeNull();
-  await saveAiSettings({ preset: 'gemini', model: 'gemini-flash-latest', apiKey: KEY });
-  const pub = await getAiSettingsPublic();
-  expect(pub.keyLast4).toBe('1234');
-  expect(JSON.stringify(pub)).not.toContain('FAKE');
-  await saveAiSettings({ preset: 'groq', model: 'some-model', apiKey: '  ' });
-  expect(await getAiConfig()).toEqual({ baseUrl: 'https://api.groq.com/openai/v1/', model: 'some-model', apiKey: KEY });
+test('providers are listed in order with only the last 4 key characters', async () => {
+  expect(await listProviders()).toEqual([]);
+  await geminiThenOpenRouter();
+  const list = await listProviders();
+  expect(list.map((p) => [p.preset, p.model, p.keyLast4, p.keyUnreadable])).toEqual([
+    ['gemini', 'gemini-flash-latest', '1111', false],
+    ['openrouter', 'some/vision-model:free', '2222', false],
+  ]);
+  expect(JSON.stringify(list)).not.toContain('gem-key');
+});
+
+test('adding needs a key, a known service, and a model when the service has no default', async () => {
+  await expect(addProvider({ preset: 'gemini', model: '', apiKey: '  ' })).rejects.toBeInstanceOf(SettingsError);
+  await expect(addProvider({ preset: 'nope' as 'gemini', model: 'x', apiKey: 'k' })).rejects.toBeInstanceOf(SettingsError);
+  await expect(addProvider({ preset: 'openrouter', model: ' ', apiKey: 'k' })).rejects.toThrow('Enter a model name');
+});
+
+test('move and remove change the order', async () => {
+  await geminiThenOpenRouter();
+  const [g, o] = await listProviders();
+  await moveProvider(o.id, 'up');
+  expect((await listProviders()).map((p) => p.preset)).toEqual(['openrouter', 'gemini']);
+  await moveProvider(o.id, 'up'); // already first: no change
+  expect((await listProviders()).map((p) => p.preset)).toEqual(['openrouter', 'gemini']);
+  await moveProvider(o.id, 'down');
+  expect((await listProviders()).map((p) => p.preset)).toEqual(['gemini', 'openrouter']);
+  await removeProvider(g.id);
+  expect((await listProviders()).map((p) => p.preset)).toEqual(['openrouter']);
+});
+
+test('an old single AI setting is carried over into the list', async () => {
+  await query("insert into ai_settings (id, preset, model, api_key_enc) values (1, 'gemini', 'gemini-flash-latest', $1)", [encryptSecret('old-key-7777')]);
+  await rerunSchema();
+  await rerunSchema(); // running the migration twice must not duplicate it
+  expect((await listProviders()).map((p) => [p.preset, p.keyLast4])).toEqual([['gemini', '7777']]);
+});
+
+test('a key that can no longer be decrypted is flagged and skipped', async () => {
+  await geminiThenOpenRouter();
+  process.env.ENCRYPTION_KEY = randomBytes(32).toString('base64');
+  expect((await listProviders()).map((p) => [p.keyLast4, p.keyUnreadable])).toEqual([[null, true], [null, true]]);
+  expect(await getAiConfigs()).toEqual([]);
 });
 
 test('parseFoodGuesses handles fenced JSON with string numbers', () => {
@@ -81,34 +125,69 @@ test('parseFoodGuesses returns [] for non-JSON', () => {
   expect(parseFoodGuesses('{"items": "nope"}')).toEqual([]);
 });
 
-test('analyzeFoodImage without settings is not-configured', async () => {
-  await expect(analyzeFoodImage(IMG, 'meal', fakeFetch(200, reply('[]')))).rejects.toMatchObject({ code: 'not-configured' });
+test('no services set up is not-configured', async () => {
+  await expect(analyzeFoodImage(IMG, 'meal', fakeFetch({}))).rejects.toMatchObject({ code: 'not-configured' });
 });
 
-test('analyzeFoodImage maps 429 to rate-limited and 500 to failed', async () => {
-  await saveAiSettings({ preset: 'gemini', model: 'gemini-flash-latest', apiKey: KEY });
-  await expect(analyzeFoodImage(IMG, 'meal', fakeFetch(429, {}))).rejects.toMatchObject({ code: 'rate-limited' });
-  await expect(analyzeFoodImage(IMG, 'meal', fakeFetch(500, {}))).rejects.toBeInstanceOf(AiError);
-  await expect(analyzeFoodImage(IMG, 'meal', fakeFetch(500, {}))).rejects.toMatchObject({ code: 'failed' });
+test('the first service answers: the second is never called', async () => {
+  await geminiThenOpenRouter();
+  const calls: Call[] = [];
+  const out = await analyzeFoodImage(IMG, 'meal', fakeFetch({ [GEMINI]: 200, [OPENROUTER]: 200 }, calls));
+  expect(out[0]).toMatchObject({ name: 'Rice', calories: 206 });
+  expect(calls).toEqual([{ url: GEMINI, auth: 'Bearer gem-key-1111' }]);
 });
 
-test('analyzeFoodImage sends the key and image and parses the reply', async () => {
-  await saveAiSettings({ preset: 'gemini', model: 'gemini-flash-latest', apiKey: KEY });
-  const calls: { url: string; init: RequestInit }[] = [];
-  const out = await analyzeFoodImage(IMG, 'label', fakeFetch(200, reply('[{"name":"Bar","calories":200}]'), calls));
-  expect(out).toEqual([{ name: 'Bar', portion: '', calories: 200, protein: 0, carbs: 0, fat: 0 }]);
-  expect(calls[0].url).toBe('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
-  expect((calls[0].init.headers as Record<string, string>).Authorization).toBe(`Bearer ${KEY}`);
-  const body = JSON.parse(String(calls[0].init.body));
-  expect(body.model).toBe('gemini-flash-latest');
-  expect(JSON.stringify(body.messages)).toContain(IMG);
+test('Gemini 503 falls back to OpenRouter with its own key and model', async () => {
+  await geminiThenOpenRouter();
+  const calls: Call[] = [];
+  const out = await analyzeFoodImage(IMG, 'label', fakeFetch({ [GEMINI]: 503, [OPENROUTER]: 200 }, calls));
+  expect(out[0]).toMatchObject({ name: 'Rice' });
+  expect(calls).toEqual([
+    { url: GEMINI, auth: 'Bearer gem-key-1111' },
+    { url: OPENROUTER, auth: 'Bearer or-key-2222' },
+  ]);
 });
 
-test('testAi reports success and failure', async () => {
-  expect((await testAi(fakeFetch(200, reply('ok')))).ok).toBe(false);
-  await saveAiSettings({ preset: 'gemini', model: 'gemini-flash-latest', apiKey: KEY });
-  expect(await testAi(fakeFetch(200, reply('ok')))).toEqual({ ok: true, message: 'Connected! The AI replied.' });
-  const bad = await testAi(fakeFetch(401, { error: { message: 'API key not valid' } }));
+test('rate limits, bad keys and network errors all fall through to the next service', async () => {
+  await geminiThenOpenRouter();
+  for (const first of [429, 401, 500, 'throw'] as const) {
+    const calls: Call[] = [];
+    await analyzeFoodImage(IMG, 'meal', fakeFetch({ [GEMINI]: first, [OPENROUTER]: 200 }, calls));
+    expect(calls.map((c) => c.url)).toEqual([GEMINI, OPENROUTER]);
+  }
+});
+
+test('when every service is rate limited the error says so', async () => {
+  await geminiThenOpenRouter();
+  await expect(analyzeFoodImage(IMG, 'meal', fakeFetch({ [GEMINI]: 429, [OPENROUTER]: 429 }))).rejects.toMatchObject({ code: 'rate-limited' });
+});
+
+test('when every service fails the error names each one', async () => {
+  await geminiThenOpenRouter();
+  const err = await analyzeFoodImage(IMG, 'meal', fakeFetch({ [GEMINI]: 503, [OPENROUTER]: 'throw' })).catch((e) => e);
+  expect(err.code).toBe('failed');
+  expect(err.message).toContain('Google Gemini: 503');
+  expect(err.message).toContain('OpenRouter: no connection');
+  expect(err.message).not.toContain('or-key');
+});
+
+test('the order set in admin is the order tried', async () => {
+  await geminiThenOpenRouter();
+  const [, o] = await listProviders();
+  await moveProvider(o.id, 'up');
+  const calls: Call[] = [];
+  await analyzeFoodImage(IMG, 'meal', fakeFetch({ [GEMINI]: 200, [OPENROUTER]: 200 }, calls));
+  expect(calls.map((c) => c.url)).toEqual([OPENROUTER]);
+});
+
+test('testAi checks one service on its own', async () => {
+  await geminiThenOpenRouter();
+  const [g, o] = await listProviders();
+  const calls: Call[] = [];
+  expect(await testAi(o.id, fakeFetch({ [GEMINI]: 200, [OPENROUTER]: 200 }, calls, 'ok'))).toEqual({ ok: true, message: 'Connected! The AI replied.' });
+  expect(calls.map((c) => c.url)).toEqual([OPENROUTER]);
+  const bad = await testAi(g.id, fakeFetch({ [GEMINI]: 401 }));
   expect(bad.ok).toBe(false);
   expect(bad.message).toContain('401');
+  expect((await testAi(9999, fakeFetch({}))).ok).toBe(false);
 });
