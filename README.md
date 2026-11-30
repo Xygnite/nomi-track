@@ -33,9 +33,8 @@ npm run build   # production build
 
    `ADMIN_PASSWORD` must be at least 8 characters.
 
-4. `npx vercel env pull .env.local`, then `npm run db:migrate` to create the tables (safe to re-run).
-5. `npx vercel deploy --prod`.
-6. Log in as the admin, open **Admin → AI setup**, paste your Gemini key from [Google AI Studio](https://aistudio.google.com/apikey), **Save**, then **Test connection**.
+4. `npx vercel deploy --prod`. Vercel runs the `vercel-build` script, which creates the tables (safe to re-run) and then builds. To migrate by hand instead: `npm run db:migrate` with `DATABASE_URL` in `.env.local`.
+5. Log in as the admin, open **Admin → AI setup**, paste your Gemini key from [Google AI Studio](https://aistudio.google.com/apikey), **Save**, then **Test connection**.
 
 Keep `ENCRYPTION_KEY` safe: if it changes, the saved AI key can't be read and must be pasted again.
 
